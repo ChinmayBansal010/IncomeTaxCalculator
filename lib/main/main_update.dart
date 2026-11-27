@@ -45,6 +45,7 @@ class MainUpdatePage extends StatefulWidget {
   final String dot;
   final String pot;
   final String dod;
+  final String? fhType;
 
   const MainUpdatePage({
     super.key,
@@ -88,6 +89,7 @@ class MainUpdatePage extends StatefulWidget {
     this.dot = '',
     this.pot = '',
     this.dod = '',
+    this.fhType = 'FATHER',
   });
 
   @override
@@ -137,6 +139,7 @@ class MainUpdatePageState extends State<MainUpdatePage> with SingleTickerProvide
   String? empTypeController;
   final otherEmpTypeController = TextEditingController();
   final bankNameController = TextEditingController();
+  String fhTypeController = 'FATHER';
 
   late AnimationController _entranceController;
 
@@ -238,6 +241,26 @@ class MainUpdatePageState extends State<MainUpdatePage> with SingleTickerProvide
       }
 
       final sortedList = placesSet.toList()..sort();
+
+      try {
+        final empSnap = await database.child(sharedData.userPlace).child('maindata').child(widget.biometricId).once();
+        if (empSnap.snapshot.exists && empSnap.snapshot.value is Map) {
+          final empMap = empSnap.snapshot.value as Map;
+          final savedFhType = empMap['fhtype']?.toString().trim().toUpperCase();
+          if (savedFhType == 'HUSBAND') {
+            fhTypeController = 'HUSBAND';
+          } else {
+            fhTypeController = 'FATHER';
+          }
+        } else {
+          final defaultType = widget.fhType?.trim().toUpperCase();
+          if (defaultType == 'HUSBAND') {
+            fhTypeController = 'HUSBAND';
+          } else {
+            fhTypeController = 'FATHER';
+          }
+        }
+      } catch (_) {}
 
       if (mounted) {
         setState(() {
@@ -412,6 +435,7 @@ class MainUpdatePageState extends State<MainUpdatePage> with SingleTickerProvide
       await bioRef.child('maindata').child(biometricIdController.text).update({
         'biometricid': biometricIdController.text,
         'name': nameController.text,
+        'fhtype': fhTypeController,
         'fhname': fhNameController.text,
         'designation': designationController.text,
         'dob': dobController.text,
@@ -809,6 +833,20 @@ class MainUpdatePageState extends State<MainUpdatePage> with SingleTickerProvide
                         child: IconButton(
                           icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
                           onPressed: () => Navigator.pop(context, true),
+                          tooltip: 'Go Back',
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.home_rounded, color: Colors.white),
+                          onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+                          tooltip: 'Home Dashboard',
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -865,7 +903,20 @@ class MainUpdatePageState extends State<MainUpdatePage> with SingleTickerProvide
                                   _buildMobileItems([
                                     AnimatedInputField(label: "BIOMETRIC ID", controller: biometricIdController, icon: Icons.fingerprint_rounded, readOnly: true),
                                     AnimatedInputField(label: "NAME", controller: nameController, icon: Icons.person_outline_rounded),
-                                    AnimatedInputField(label: "FATHER/HUSBAND NAME", controller: fhNameController, icon: Icons.people_alt_rounded),
+                                    [
+                                      AnimatedDropdownField(
+                                        label: "RELATIONSHIP TYPE",
+                                        currentValue: fhTypeController,
+                                        items: const ['FATHER', 'HUSBAND'],
+                                        icon: Icons.family_restroom_rounded,
+                                        onChanged: (v) => setState(() => fhTypeController = v ?? 'FATHER'),
+                                      ),
+                                      AnimatedInputField(
+                                        label: fhTypeController == 'HUSBAND' ? "HUSBAND NAME" : "FATHER NAME",
+                                        controller: fhNameController,
+                                        icon: Icons.people_alt_rounded,
+                                      ),
+                                    ],
                                     AnimatedInputField(label: "DATE OF BIRTH", controller: dobController, icon: Icons.cake_rounded, keyboardType: TextInputType.number, inputFormatters: [DateInputFormatter()]),
                                     AnimatedInputField(label: "DATE OF DEATH", controller: dodController, icon: Icons.event_busy_rounded, keyboardType: TextInputType.number, inputFormatters: [DateInputFormatter()]),
                                     [

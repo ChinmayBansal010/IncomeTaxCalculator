@@ -646,6 +646,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           ],
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.home_rounded, color: Color(0xFF2563EB)),
+            onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+            tooltip: 'Home Dashboard',
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 8.0),
             child: OutlinedButton.icon(

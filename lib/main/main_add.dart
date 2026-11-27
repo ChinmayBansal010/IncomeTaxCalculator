@@ -43,6 +43,7 @@ class _MainAddPageState extends State<MainAddPage> with SingleTickerProviderStat
   String? placeController;
   List<String> placeOptions = [''];
   String? bloodGroupController;
+  String fhTypeController = 'FATHER';
   final emergencyNoController = TextEditingController(text: '0');
   final nicEmailController = TextEditingController();
   final dornController = TextEditingController();
@@ -287,6 +288,7 @@ class _MainAddPageState extends State<MainAddPage> with SingleTickerProviderStat
       await bioRef.child('maindata').child(biometricIdController.text.trim()).set({
         'biometricid': biometricIdController.text,
         'name': nameController.text,
+        'fhtype': fhTypeController,
         'fhname': fhNameController.text,
         'designation': designationController.text,
         'dob': dobController.text,
@@ -613,6 +615,20 @@ class _MainAddPageState extends State<MainAddPage> with SingleTickerProviderStat
                         child: IconButton(
                           icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
                           onPressed: () => Navigator.pop(context, true),
+                          tooltip: 'Go Back',
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.home_rounded, color: Colors.white),
+                          onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+                          tooltip: 'Home Dashboard',
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -669,7 +685,20 @@ class _MainAddPageState extends State<MainAddPage> with SingleTickerProviderStat
                                   _buildMobileItems([
                                     AnimatedInputField(label: "BIOMETRIC ID", controller: biometricIdController, icon: Icons.fingerprint_rounded),
                                     AnimatedInputField(label: "NAME", controller: nameController, icon: Icons.person_outline_rounded),
-                                    AnimatedInputField(label: "FATHER/HUSBAND NAME", controller: fhNameController, icon: Icons.people_alt_rounded),
+                                    [
+                                      AnimatedDropdownField(
+                                        label: "RELATIONSHIP TYPE",
+                                        currentValue: fhTypeController,
+                                        items: const ['FATHER', 'HUSBAND'],
+                                        icon: Icons.family_restroom_rounded,
+                                        onChanged: (v) => setState(() => fhTypeController = v ?? 'FATHER'),
+                                      ),
+                                      AnimatedInputField(
+                                        label: fhTypeController == 'HUSBAND' ? "HUSBAND NAME" : "FATHER NAME",
+                                        controller: fhNameController,
+                                        icon: Icons.people_alt_rounded,
+                                      ),
+                                    ],
                                     AnimatedInputField(label: "DATE OF BIRTH", controller: dobController, icon: Icons.cake_rounded, keyboardType: TextInputType.number, inputFormatters: [DateInputFormatter()]),
                                     AnimatedInputField(label: "DATE OF DEATH", controller: dodController, icon: Icons.event_busy_rounded, keyboardType: TextInputType.number, inputFormatters: [DateInputFormatter()]),
                                     [

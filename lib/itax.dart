@@ -843,7 +843,15 @@ class _ItaxPageState extends State<ItaxPage>
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
         onPressed: () => Navigator.pop(context, true),
+        tooltip: 'Go Back',
       ),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.home_rounded, color: Colors.white),
+          onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+          tooltip: 'Home Dashboard',
+        ),
+      ],
     );
   }
 
@@ -1500,7 +1508,9 @@ class _ItaxPageState extends State<ItaxPage>
       sheet.getRangeByName('E2').setValue(mainpgData['name']);
       sheet.getRangeByName('E2:G2').merge();
 
-      sheet.getRangeByName('H2').setValue("F/H NAME");
+      final String fhTypeStr = mainpgData['fhtype']?.toString().toUpperCase() ?? 'FATHER';
+      final String fhHeader = (fhTypeStr == 'HUSBAND') ? "HUSBAND NAME" : "FATHER NAME";
+      sheet.getRangeByName('H2').setValue(fhHeader);
       sheet.getRangeByName('I2').setValue(mainpgData['fhname']);
       sheet.getRangeByName('I2:K2').merge();
 

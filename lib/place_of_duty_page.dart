@@ -590,6 +590,20 @@ class _PlaceOfDutyPageState extends State<PlaceOfDutyPage> {
             child: IconButton(
               icon: Icon(Icons.arrow_back_rounded, color: Colors.white, size: isMobile ? 20 : 24),
               onPressed: () => Navigator.pop(context),
+              tooltip: 'Go Back',
+            ),
+          ),
+          SizedBox(width: isMobile ? 6 : 8),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+            ),
+            child: IconButton(
+              icon: Icon(Icons.home_rounded, color: Colors.white, size: isMobile ? 20 : 24),
+              onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+              tooltip: 'Home Dashboard',
             ),
           ),
           SizedBox(width: isMobile ? 12 : 16),

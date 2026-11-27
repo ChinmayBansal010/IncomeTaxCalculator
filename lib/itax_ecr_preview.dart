@@ -262,6 +262,23 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
                         icon: const Icon(Icons.arrow_back_rounded,
                             color: Colors.white, size: 22),
                         onPressed: () => Navigator.pop(context),
+                        tooltip: 'Go Back',
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF3B82F6),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFF93C5FD), width: 1.5),
+                      ),
+                      child: IconButton(
+                        padding: const EdgeInsets.all(8),
+                        constraints: const BoxConstraints(),
+                        icon: const Icon(Icons.home_rounded,
+                            color: Colors.white, size: 22),
+                        onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+                        tooltip: 'Home Dashboard',
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -365,6 +382,28 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
                   icon: const Icon(Icons.arrow_back_rounded,
                       color: Colors.white, size: 28),
                   onPressed: () => Navigator.pop(context),
+                  tooltip: 'Go Back',
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFF3B82F6),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFF93C5FD), width: 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF3B82F6).withValues(alpha: 0.5),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    )
+                  ],
+                ),
+                child: IconButton(
+                  icon: const Icon(Icons.home_rounded,
+                      color: Colors.white, size: 28),
+                  onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+                  tooltip: 'Home Dashboard',
                 ),
               ),
               const SizedBox(width: 20),
@@ -674,7 +713,10 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
     final items = [
       _InfoItem('Biometric ID', widget.biometricId),
       _InfoItem('Name', '${preview.mainData['name'] ?? ''}'),
-      _InfoItem('F/H Name', '${preview.mainData['fhname'] ?? ''}'),
+      _InfoItem(
+        (preview.mainData['fhtype']?.toString().toUpperCase() == 'HUSBAND') ? 'Husband Name' : 'Father Name',
+        '${preview.mainData['fhname'] ?? ''}',
+      ),
       _InfoItem('Designation', '${preview.mainData['designation'] ?? ''}'),
       _InfoItem('Group', '${preview.mainData['group'] ?? ''}'),
       _InfoItem('Employee Type', '${preview.mainData['emptype'] ?? ''}'),

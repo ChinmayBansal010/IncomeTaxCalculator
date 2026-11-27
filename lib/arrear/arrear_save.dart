@@ -1173,6 +1173,20 @@ class ArrearUpdatePageState extends State<ArrearUpdatePage> with SingleTickerPro
                         child: IconButton(
                           icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
                           onPressed: () => Navigator.pop(context, true),
+                          tooltip: 'Go Back',
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.home_rounded, color: Colors.white),
+                          onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+                          tooltip: 'Home Dashboard',
                         ),
                       ),
                       const SizedBox(width: 16),

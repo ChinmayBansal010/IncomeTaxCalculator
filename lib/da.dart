@@ -255,7 +255,15 @@ class _DaPageState extends State<DaPage> with TickerProviderStateMixin {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           onPressed: () => Navigator.pop(context),
+          tooltip: 'Go Back',
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.home_rounded, color: Colors.white),
+            onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+            tooltip: 'Home Dashboard',
+          ),
+        ],
       ),
       body: Stack(
         children: [

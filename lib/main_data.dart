@@ -220,7 +220,20 @@ class _MainDataPageState extends State<MainDataPage> with SingleTickerProviderSt
               tooltip: 'Go Back',
             ),
           ),
-          const SizedBox(width: 20),
+          const SizedBox(width: 8),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.home_rounded, color: Colors.white, size: 22),
+              onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+              tooltip: 'Home Dashboard',
+            ),
+          ),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -455,6 +468,7 @@ class _MainDataPageState extends State<MainDataPage> with SingleTickerProviderSt
           biometricId: biometricId,
           name: details['name'] ?? '',
           fhName: details['fhname'] ?? '',
+          fhType: details['fhtype'] ?? 'FATHER',
           designation: details['designation'] ?? '',
           dob: details['dob'] ?? '',
           doa: details['doa'] ?? '',

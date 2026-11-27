@@ -204,7 +204,20 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
               tooltip: 'Go Back',
             ),
           ),
-          const SizedBox(width: 20),
+          const SizedBox(width: 8),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.home_rounded, color: Colors.white, size: 22),
+              onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+              tooltip: 'Home Dashboard',
+            ),
+          ),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
