@@ -1728,10 +1728,13 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
         int epfVal = int.tryParse(epfController.text) ?? 0;
         monthData['epf'] = epfController.text = epfVal.toString();
       } else if (epfchk) {
-        if ((int.tryParse(monthData['gross']?.toString() ?? '0') ?? 0) >= 15000) {
-          monthData['epf'] = epfController.text = '1800';
+        final ceiling = getEpfWageCeiling(widget.shortMonth, sharedData.ccurrentYear);
+        final maxEpf = getMaxEpfContribution(widget.shortMonth, sharedData.ccurrentYear);
+        final grossVal = int.tryParse(monthData['gross']?.toString() ?? '0') ?? 0;
+        if (grossVal >= ceiling) {
+          monthData['epf'] = epfController.text = maxEpf.toString();
         } else {
-          monthData['epf'] = epfController.text = ((int.tryParse(monthData['gross']?.toString() ?? '0') ?? 0) * 0.12).round().toString();
+          monthData['epf'] = epfController.text = (grossVal * 0.12).round().toString();
         }
       }
 

@@ -353,8 +353,10 @@ class _FyMonthsSavePageState extends State<FyMonthsSavePage> {
     if (manualOverrides.contains('epf')) {
       result['epf'] = monthData['epf']?.toString() ?? '0';
     } else if (epfchk) {
-      if (grossInt >= 15000) {
-        result['epf'] = '1800';
+      final ceiling = getEpfWageCeiling(currentMonth, sharedData.ccurrentYear);
+      final maxEpf = getMaxEpfContribution(currentMonth, sharedData.ccurrentYear);
+      if (grossInt >= ceiling) {
+        result['epf'] = maxEpf.toString();
       } else {
         result['epf'] = (grossInt * 0.12).round().toString();
       }

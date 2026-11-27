@@ -106,3 +106,73 @@ Map<String, Map<String, dynamic>> parseFirebaseSnapshotToMap(dynamic snapshotVal
   }
   return result;
 }
+
+/// Checks whether the EPF wage ceiling is ₹25,000 (effective October 2026 salary onwards).
+/// Before October 2026, the ceiling is ₹15,000 (max EPF ₹1,800).
+/// From October 2026 onwards, the ceiling is ₹25,000 (max EPF ₹3,000).
+bool isEpfWageCeiling25k(String monthKey, String financialYear) {
+  if (financialYear.trim().isEmpty) return false;
+  final startYear = int.tryParse(financialYear.substring(0, 4));
+  if (startYear == null) return false;
+
+  final mKey = monthKey.toLowerCase().trim();
+  int calMonth;
+  int calYear = startYear;
+
+  switch (mKey) {
+    case 'jan':
+      calMonth = 1;
+      calYear = startYear + 1;
+      break;
+    case 'feb':
+      calMonth = 2;
+      calYear = startYear + 1;
+      break;
+    case 'mar':
+      calMonth = 3;
+      break;
+    case 'apr':
+      calMonth = 4;
+      break;
+    case 'may':
+      calMonth = 5;
+      break;
+    case 'jun':
+      calMonth = 6;
+      break;
+    case 'jul':
+      calMonth = 7;
+      break;
+    case 'aug':
+      calMonth = 8;
+      break;
+    case 'sept':
+    case 'sep':
+      calMonth = 9;
+      break;
+    case 'oct':
+      calMonth = 10;
+      break;
+    case 'nov':
+      calMonth = 11;
+      break;
+    case 'dec':
+      calMonth = 12;
+      break;
+    default:
+      calMonth = 3;
+  }
+
+  if (calYear > 2026) return true;
+  if (calYear == 2026 && calMonth >= 10) return true;
+  return false;
+}
+
+int getEpfWageCeiling(String monthKey, String financialYear) {
+  return isEpfWageCeiling25k(monthKey, financialYear) ? 25000 : 15000;
+}
+
+int getMaxEpfContribution(String monthKey, String financialYear) {
+  return isEpfWageCeiling25k(monthKey, financialYear) ? 3000 : 1800;
+}
+
