@@ -449,6 +449,7 @@ class _MainDataPageState extends State<MainDataPage> with SingleTickerProviderSt
             child: Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: EmployeeCard(
+                serialNumber: index + 1,
                 biometricId: biometricId,
                 details: details,
                 onTap: () => _navigateToUpdate(biometricId, details),
@@ -692,10 +693,13 @@ class _MainDataPageState extends State<MainDataPage> with SingleTickerProviderSt
 
 class EmployeeCard extends StatefulWidget {
   final String biometricId;
+  final int serialNumber;
+
   final Map<String, dynamic> details;
   final VoidCallback onTap;
 
   const EmployeeCard({
+    required this.serialNumber,
     required this.biometricId,
     required this.details,
     required this.onTap,
@@ -863,6 +867,23 @@ class _EmployeeCardState extends State<EmployeeCard> with SingleTickerProviderSt
                                           Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                             decoration: BoxDecoration(
+                                              color: const Color(0xFFEFF6FF),
+                                              borderRadius: BorderRadius.circular(6),
+                                              border: Border.all(color: const Color(0xFFBFDBFE)),
+                                            ),
+                                            child: Text(
+                                              "S.No. ${widget.serialNumber}",
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w800,
+                                                color: Color(0xFF1E40AF),
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                            decoration: BoxDecoration(
                                               color: const Color(0xFFF1F5F9),
                                               borderRadius: BorderRadius.circular(6),
                                               border: Border.all(color: const Color(0xFFE2E8F0)),
@@ -907,6 +928,23 @@ class _EmployeeCardState extends State<EmployeeCard> with SingleTickerProviderSt
                                     ] else ...[
                                       Row(
                                         children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFEFF6FF),
+                                              borderRadius: BorderRadius.circular(6),
+                                              border: Border.all(color: const Color(0xFFBFDBFE)),
+                                            ),
+                                            child: Text(
+                                              "S.No. ${widget.serialNumber}",
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w800,
+                                                color: Color(0xFF1E40AF),
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
                                           Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                             decoration: BoxDecoration(

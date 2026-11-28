@@ -1185,6 +1185,7 @@ class _ItaxPageState extends State<ItaxPage>
                             child: Padding(
                               padding: const EdgeInsets.only(bottom: 12),
                               child: EmployeeSelectionCard(
+                                serialNumber: index + 1,
                                 biometricId: biometricId,
                                 name: name,
                                 isSelected: isSelected,
@@ -8467,12 +8468,14 @@ class _ItaxPageState extends State<ItaxPage>
 }
 
 class EmployeeSelectionCard extends StatefulWidget {
+  final int serialNumber;
   final String biometricId;
   final String name;
   final bool isSelected;
   final VoidCallback onTap;
 
   const EmployeeSelectionCard({
+    required this.serialNumber,
     required this.biometricId,
     required this.name,
     required this.isSelected,
@@ -8627,43 +8630,71 @@ class _EmployeeSelectionCardState extends State<EmployeeSelectionCard>
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: widget.isSelected
-                                  ? Colors.white
-                                  : const Color(0xFFF1F5F9),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(
-                                color: widget.isSelected
-                                    ? const Color(0xFFBFDBFE)
-                                    : const Color(0xFFE2E8F0),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.badge_rounded,
-                                  size: 12,
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
                                   color: widget.isSelected
-                                      ? const Color(0xFF3B82F6)
-                                      : const Color(0xFF64748B),
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  "ID: ${widget.biometricId}",
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w800,
+                                      ? const Color(0xFFDBEAFE)
+                                      : const Color(0xFFEFF6FF),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
                                     color: widget.isSelected
-                                        ? const Color(0xFF1D4ED8)
-                                        : const Color(0xFF475569),
+                                        ? const Color(0xFF93C5FD)
+                                        : const Color(0xFFBFDBFE),
                                   ),
                                 ),
-                              ],
-                            ),
+                                child: Text(
+                                  "S.No. ${widget.serialNumber}",
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF1E40AF),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: widget.isSelected
+                                      ? Colors.white
+                                      : const Color(0xFFF1F5F9),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                    color: widget.isSelected
+                                        ? const Color(0xFFBFDBFE)
+                                        : const Color(0xFFE2E8F0),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.badge_rounded,
+                                      size: 12,
+                                      color: widget.isSelected
+                                          ? const Color(0xFF3B82F6)
+                                          : const Color(0xFF64748B),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      "ID: ${widget.biometricId}",
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                        color: widget.isSelected
+                                            ? const Color(0xFF1D4ED8)
+                                            : const Color(0xFF475569),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),

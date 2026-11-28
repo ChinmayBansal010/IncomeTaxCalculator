@@ -417,6 +417,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
             child: Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: EmployeeMonthCard(
+                serialNumber: index + 1,
                 biometricId: biometricId,
                 name: details['name'] ?? 'Unknown',
                 onTap: () async {
@@ -623,11 +624,13 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
 }
 
 class EmployeeMonthCard extends StatefulWidget {
+  final int serialNumber;
   final String biometricId;
   final String name;
   final VoidCallback onTap;
 
   const EmployeeMonthCard({
+    required this.serialNumber,
     required this.biometricId,
     required this.name,
     required this.onTap,
@@ -785,28 +788,49 @@ class _EmployeeMonthCardState extends State<EmployeeMonthCard> with SingleTicker
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                     const SizedBox(height: 6),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFF1F5F9),
-                                        borderRadius: BorderRadius.circular(6),
-                                        border: Border.all(color: const Color(0xFFE2E8F0)),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(Icons.badge_rounded, size: 12, color: Color(0xFF475569)),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            "ID: ${widget.biometricId}",
+                                    Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFEFF6FF),
+                                            borderRadius: BorderRadius.circular(6),
+                                            border: Border.all(color: const Color(0xFFBFDBFE)),
+                                          ),
+                                          child: Text(
+                                            "S.No. ${widget.serialNumber}",
                                             style: const TextStyle(
                                               fontSize: 12,
-                                              fontWeight: FontWeight.w700,
-                                              color: Color(0xFF334155),
+                                              fontWeight: FontWeight.w800,
+                                              color: Color(0xFF1E40AF),
                                             ),
                                           ),
-                                        ],
-                                      ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFF1F5F9),
+                                            borderRadius: BorderRadius.circular(6),
+                                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(Icons.badge_rounded, size: 12, color: Color(0xFF475569)),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                "ID: ${widget.biometricId}",
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: Color(0xFF334155),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
