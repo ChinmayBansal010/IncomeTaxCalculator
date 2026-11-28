@@ -2860,7 +2860,7 @@ const List<_PreviewColumn> _earningColumns = [
   _PreviewColumn('pca', 'PCA'),
   _PreviewColumn('ot', 'OT'),
   _PreviewColumn('otherEarning', 'OTHER'),
-  _PreviewColumn('daext1', 'EXT 1'),
+  _PreviewColumn('daext1', 'OTHER'),
   _PreviewColumn('daext2', 'EXT 2'),
   _PreviewColumn('daext3', 'EXT 3'),
   _PreviewColumn('daext4', 'EXT 4'),

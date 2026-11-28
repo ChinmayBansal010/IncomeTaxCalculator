@@ -500,6 +500,10 @@ class _ItaxPageState extends State<ItaxPage>
         'tcycle': varCyclegross,
         'tpca': varPcagross,
         'tot': varOtgross,
+        'tdaext1': varDaext1gross,
+        'tdaext2': varDaext2gross,
+        'tdaext3': varDaext3gross,
+        'tdaext4': varDaext4gross,
         'tnpsemp': varNpsempgross,
         'tother': varOthergross,
         'tgross': varSalarygross,
@@ -5729,6 +5733,54 @@ class _ItaxPageState extends State<ItaxPage>
         end += 1;
       }
 
+      if (varDaext1gross > 0) {
+        sheet.getRangeByName("${columns[end]}10").setValue("OTHER");
+        sheet.getRangeByName("${columns[end]}10").cellStyle = tableheadingStyle;
+
+        sheet.getRangeByName("${columns[end]}11").setValue(varDaext1mar);
+        sheet.getRangeByName("${columns[end]}12").setValue(varDaext1apr);
+        sheet.getRangeByName("${columns[end]}13").setValue(varDaext1may);
+        sheet.getRangeByName("${columns[end]}14").setValue(varDaext1arrearqtr1);
+        sheet.getRangeByName("${columns[end]}15").setValue(varDaext1qtr1);
+        sheet.getRangeByName("${columns[end]}16").setValue(varDaext1jun);
+        sheet.getRangeByName("${columns[end]}17").setValue(varDaext1jul);
+        sheet.getRangeByName("${columns[end]}18").setValue(varDaext1aug);
+        sheet.getRangeByName("${columns[end]}19").setValue(varDaext1arrearqtr2);
+        sheet.getRangeByName("${columns[end]}20").setValue(varDaext1qtr2);
+        sheet.getRangeByName("${columns[end]}21").setValue(varDaext1sept);
+        sheet.getRangeByName("${columns[end]}22").setValue(varDaext1oct);
+        sheet.getRangeByName("${columns[end]}23").setValue(varDaext1nov);
+        sheet.getRangeByName("${columns[end]}24").setValue(varDaext1arrearqtr3);
+        sheet.getRangeByName("${columns[end]}25").setValue(varDaext1qtr3);
+        sheet.getRangeByName("${columns[end]}26").setValue(varDaext1dec);
+        sheet.getRangeByName("${columns[end]}27").setValue(varDaext1jan);
+        sheet.getRangeByName("${columns[end]}28").setValue(varDaext1feb);
+        sheet.getRangeByName("${columns[end]}29").setValue(varDaext1arrearqtr4);
+        sheet.getRangeByName("${columns[end]}30").setValue('0');
+        sheet.getRangeByName("${columns[end]}31").setValue('0');
+        sheet.getRangeByName("${columns[end]}32").setValue('0');
+        sheet.getRangeByName("${columns[end]}33").setValue(varDaext1qtr4);
+        sheet.getRangeByName("${columns[end]}34").setValue(varDaext1gross);
+
+        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
+            commontextStyle;
+        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
+            commontextStyle;
+        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
+            commontextStyle;
+        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
+            commontextStyle;
+
+        List<String> qtrcolumns = ['15', '20', '25', '33'];
+        for (String cols in qtrcolumns) {
+          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
+              totalrowStyle!;
+        }
+        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+
+        end += 1;
+      }
+
       if (varNpsempgross > 0) {
         sheet.getRangeByName("${columns[end]}10").setValue("NPS 14%");
         sheet.getRangeByName("${columns[end]}10").cellStyle =
@@ -6894,7 +6946,11 @@ class _ItaxPageState extends State<ItaxPage>
           (int.tryParse(itfData['tmedical']?.toString() ?? '0') ?? 0) +
           (int.tryParse(itfData['tnursing']?.toString() ?? '0') ?? 0) +
           (int.tryParse(itfData['tannual']?.toString() ?? '0') ?? 0) +
-          (int.tryParse(itfData['tpg']?.toString() ?? '0') ?? 0));
+          (int.tryParse(itfData['tpg']?.toString() ?? '0') ?? 0) +
+          (int.tryParse(itfData['tdaext1']?.toString() ?? '0') ?? 0) +
+          (int.tryParse(itfData['tdaext2']?.toString() ?? '0') ?? 0) +
+          (int.tryParse(itfData['tdaext3']?.toString() ?? '0') ?? 0) +
+          (int.tryParse(itfData['tdaext4']?.toString() ?? '0') ?? 0));
       sheet.getRangeByName("D9").setValue(
           (int.tryParse(itfData['tta']?.toString() ?? '0') ?? 0) +
               (int.tryParse(itfData['tdaonta']?.toString() ?? '0') ?? 0));
