@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:incometax/arrear/arrear_save.dart';
 import 'package:incometax/monthpages/month_update.dart';
+import 'package:incometax/itax.dart';
 import 'package:incometax/shared.dart';
 
 class EcrPreviewPage extends StatefulWidget {
@@ -49,6 +50,8 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
     });
 
     try {
+      await recalculateTaxDataForEmployee(widget.biometricId);
+
       final userRef = _dbRef.child(sharedData.userPlace);
 
       final results = await Future.wait([

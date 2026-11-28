@@ -14,6 +14,17 @@ import 'dart:convert';
 
 enum ExportAllMode { defaultId, pan, name }
 
+Future<void> recalculateTaxDataForEmployee(String biometricId) async {
+  if (biometricId.trim().isEmpty) return;
+  try {
+    final state = _ItaxPageState();
+    final workbook = await state._buildWorkbookForBiometricId(biometricId.trim());
+    workbook.dispose();
+  } catch (e) {
+    debugPrint("Error recalculating tax data for $biometricId: $e");
+  }
+}
+
 class ItaxPage extends StatefulWidget {
   const ItaxPage({super.key});
 
