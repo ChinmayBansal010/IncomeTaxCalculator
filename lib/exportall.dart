@@ -191,6 +191,8 @@ Future<Map<String?, dynamic>> fetchMonthData(String month) async {
             final label = labelMap[k] ?? k;
             if (k == 'other') {
               labeledMap[label] = formatOtherVal(innerMap[k], innerMap['othercustom']);
+            } else if (k == 'daext1') {
+              labeledMap[label] = formatOtherVal(innerMap[k], innerMap['daextcustom']);
             } else {
               labeledMap[label] = (innerMap[k] != null && innerMap[k].toString() != 'null') ? innerMap[k] : '';
             }

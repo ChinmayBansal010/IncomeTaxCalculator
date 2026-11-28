@@ -124,6 +124,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
   final TextEditingController otherController = TextEditingController();
 
   List<CustomMonthOtherEntry> otherCustomEntries = [];
+  List<CustomMonthOtherEntry> daextCustomEntries = [];
   final TextEditingController ddext1Controller = TextEditingController();
   final TextEditingController ddext2Controller = TextEditingController();
   final TextEditingController ddext3Controller = TextEditingController();
@@ -262,6 +263,23 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
       _recalculateOtherTotal();
     }
 
+    daextCustomEntries.clear();
+    if (monthData['daextcustom'] != null && monthData['daextcustom'] is List) {
+      for (var item in monthData['daextcustom']) {
+        if (item is Map) {
+          daextCustomEntries.add(CustomMonthOtherEntry(
+            id: DateTime.now().microsecondsSinceEpoch.toString() + UniqueKey().toString(),
+            name: item['name']?.toString() ?? '',
+            amount: item['amount']?.toString() ?? '0',
+          ));
+        }
+      }
+    }
+    daext1Controller.text = monthData['daext1']?.toString() ?? '';
+    if (daextCustomEntries.isNotEmpty) {
+      _recalculateDaextTotal();
+    }
+
     ddext1Controller.text = monthData['ddext1']?.toString() ?? '';
     ddext2Controller.text = monthData['ddext2']?.toString() ?? '';
     ddext3Controller.text = monthData['ddext3']?.toString() ?? '';
@@ -336,6 +354,12 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
     medController.dispose();
     waterController.dispose();
     otherController.dispose();
+    for (var entry in daextCustomEntries) {
+      entry.dispose();
+    }
+    for (var entry in otherCustomEntries) {
+      entry.dispose();
+    }
     ddext1Controller.dispose();
     ddext2Controller.dispose();
     ddext3Controller.dispose();
@@ -356,6 +380,21 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
         otherController.text = intTotal.toString();
         monthData['other'] = intTotal.toString();
       });
+    }
+  }
+
+  void _recalculateDaextTotal() {
+    double total = 0;
+    for (var entry in daextCustomEntries) {
+      total += double.tryParse(entry.amountController.text.trim()) ?? 0;
+    }
+    final intTotal = total.round();
+    if (mounted) {
+      setState(() {
+        daext1Controller.text = intTotal.toString();
+        monthData['daext1'] = intTotal.toString();
+      });
+      _onFieldChanged('daext1', intTotal.toString());
     }
   }
 
@@ -593,6 +632,264 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text("Total Other Amount:", style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                            Text(
+                              "₹ ${currentTotal == currentTotal.roundToDouble() ? currentTotal.round() : currentTotal}",
+                              style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF2563EB), fontSize: 16),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text("Done", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showCustomDaextDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            final isMobile = MediaQuery.of(context).size.width < 600;
+            double currentTotal = 0;
+            for (var entry in daextCustomEntries) {
+              currentTotal += double.tryParse(entry.amountController.text.trim()) ?? 0;
+            }
+
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              title: Row(
+                children: const [
+                  Icon(Icons.playlist_add_rounded, color: Color(0xFF2563EB)),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      "Custom Other Allowances",
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ],
+              ),
+              content: SizedBox(
+                width: isMobile ? double.infinity : 500,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (daextCustomEntries.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.all(16.0),
+                          child: Text(
+                            "No custom fields added yet. Click '+ Add Custom Field' below.",
+                            style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                          ),
+                        )
+                      else
+                        ...daextCustomEntries.asMap().entries.map((itemMap) {
+                          final idx = itemMap.key;
+                          final entry = itemMap.value;
+                          if (isMobile) {
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 12.0),
+                              padding: const EdgeInsets.all(12.0),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF8FAFC),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: const Color(0xFFE2E8F0)),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: TextField(
+                                          controller: entry.nameController,
+                                          decoration: InputDecoration(
+                                            labelText: "Field Name",
+                                            hintText: "Enter allowance name",
+                                            isDense: true,
+                                            filled: true,
+                                            fillColor: Colors.white,
+                                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                          ),
+                                          onChanged: (_) {
+                                            setDialogState(() {});
+                                            _recalculateDaextTotal();
+                                          },
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      IconButton(
+                                        icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444)),
+                                        tooltip: "Delete Entry",
+                                        onPressed: () {
+                                          setDialogState(() {
+                                            entry.dispose();
+                                            daextCustomEntries.removeAt(idx);
+                                          });
+                                          _recalculateDaextTotal();
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 10),
+                                  TextField(
+                                    controller: entry.amountController,
+                                    keyboardType: TextInputType.number,
+                                    decoration: InputDecoration(
+                                      labelText: "Amount",
+                                      isDense: true,
+                                      filled: true,
+                                      fillColor: Colors.white,
+                                      prefixText: "₹ ",
+                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                    ),
+                                    onTap: () {
+                                      if (entry.amountController.text == '0') {
+                                        entry.amountController.text = '';
+                                        setDialogState(() {});
+                                        _recalculateDaextTotal();
+                                      }
+                                    },
+                                    onChanged: (value) {
+                                      String newValue = value;
+                                      if (newValue.length > 1 && newValue.startsWith('0')) {
+                                        newValue = newValue.replaceFirst(RegExp(r'^0+'), '');
+                                        if (newValue.isEmpty) newValue = '0';
+                                      }
+                                      if (entry.amountController.text != newValue) {
+                                        final cursorPosition = TextSelection.collapsed(offset: newValue.length);
+                                        entry.amountController.value = TextEditingValue(
+                                          text: newValue,
+                                          selection: cursorPosition,
+                                        );
+                                      }
+                                      setDialogState(() {});
+                                      _recalculateDaextTotal();
+                                    },
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12.0),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  flex: 2,
+                                  child: TextField(
+                                    controller: entry.nameController,
+                                    decoration: InputDecoration(
+                                      labelText: "Field Name",
+                                      isDense: true,
+                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                    ),
+                                    onChanged: (_) {
+                                      setDialogState(() {});
+                                      _recalculateDaextTotal();
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  flex: 1,
+                                  child: TextField(
+                                    controller: entry.amountController,
+                                    keyboardType: TextInputType.number,
+                                    decoration: InputDecoration(
+                                      labelText: "Amount",
+                                      isDense: true,
+                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                    ),
+                                    onTap: () {
+                                      if (entry.amountController.text == '0') {
+                                        entry.amountController.text = '';
+                                        setDialogState(() {});
+                                        _recalculateDaextTotal();
+                                      }
+                                    },
+                                    onChanged: (value) {
+                                      String newValue = value;
+                                      if (newValue.length > 1 && newValue.startsWith('0')) {
+                                        newValue = newValue.replaceFirst(RegExp(r'^0+'), '');
+                                        if (newValue.isEmpty) newValue = '0';
+                                      }
+                                      if (entry.amountController.text != newValue) {
+                                        final cursorPosition = TextSelection.collapsed(offset: newValue.length);
+                                        entry.amountController.value = TextEditingValue(
+                                          text: newValue,
+                                          selection: cursorPosition,
+                                        );
+                                      }
+                                      setDialogState(() {});
+                                      _recalculateDaextTotal();
+                                    },
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444)),
+                                  onPressed: () {
+                                    setDialogState(() {
+                                      entry.dispose();
+                                      daextCustomEntries.removeAt(idx);
+                                    });
+                                    _recalculateDaextTotal();
+                                  },
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
+                      const SizedBox(height: 12),
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFEFF6FF),
+                          foregroundColor: const Color(0xFF2563EB),
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                        onPressed: () {
+                          setDialogState(() {
+                            daextCustomEntries.add(
+                              CustomMonthOtherEntry(
+                                id: DateTime.now().microsecondsSinceEpoch.toString() + UniqueKey().toString(),
+                                name: '',
+                                amount: '0',
+                              ),
+                            );
+                          });
+                          _recalculateDaextTotal();
+                        },
+                        icon: const Icon(Icons.add_rounded),
+                        label: const Text("Add Custom Field"),
+                      ),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text("Total Other Allowance Amount:", style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
                             Text(
                               "₹ ${currentTotal == currentTotal.roundToDouble() ? currentTotal.round() : currentTotal}",
                               style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF2563EB), fontSize: 16),
@@ -1236,6 +1533,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                 _FormFieldSpec(fieldKey: 'cycle', controller: cycleController, widget: AnimatedInputField(label: "CYCLE", controller: cycleController, icon: Icons.pedal_bike_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('cycle'), onChanged: (val) => _onFieldChanged('cycle', val))),
                                 _FormFieldSpec(fieldKey: 'pca', controller: pcaController, widget: AnimatedInputField(label: "PCA", controller: pcaController, icon: Icons.computer_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('pca'), onChanged: (val) => _onFieldChanged('pca', val))),
                                 _FormFieldSpec(fieldKey: 'ot', controller: otController, widget: AnimatedInputField(label: "OT", controller: otController, icon: Icons.computer_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ot'), onChanged: (val) => _onFieldChanged('ot', val))),
+                                _FormFieldSpec(fieldKey: 'daext1', controller: daext1Controller, widget: AnimatedInputField(label: "OTHER ALLOWANCE", controller: daext1Controller, icon: Icons.more_horiz_rounded, readOnly: true, onTap: () => _showCustomDaextDialog(context), suffixIcon: IconButton(icon: const Icon(Icons.playlist_add_rounded, color: Color(0xFF2563EB)), tooltip: "Manage Custom Other Allowances", onPressed: () => _showCustomDaextDialog(context)), focusNode: _getFocusNode('daext1'))),
                               ];
 
                               final List<Widget> activeAllowanceWidgets = [];
@@ -1759,6 +2057,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
       }
 
       monthData['othercustom'] = otherCustomEntries.map((e) => e.toMap()).toList();
+      monthData['daextcustom'] = daextCustomEntries.map((e) => e.toMap()).toList();
 
       return Map<String, dynamic>.from(monthData);
     } catch (error) {
