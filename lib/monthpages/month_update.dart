@@ -1879,7 +1879,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
     await _calculateData(widget.shortMonth);
   }
 
-  Future<Map<String, dynamic>> _calculateData(String month, {bool isIncrement = false, Set<String>? overridesToUse}) async {
+  Future<Map<String, dynamic>> _calculateData(String month, {int? customBp, bool isIncrement = false, Set<String>? overridesToUse}) async {
     Set<String> activeOverrides = overridesToUse ?? manualOverrides;
 
     try {
@@ -1905,7 +1905,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
 
     try {
       int dap = 0, hrap = 0, tap = 0, npap = 0;
-      int bpVal = int.tryParse(bpController.text) ?? 0;
+      int bpVal = customBp ?? (int.tryParse(bpController.text) ?? 0);
       int npaVal = int.tryParse(npaController.text) ?? 0;
       if (isIncrement) {
         double incrementAmount = bpVal * 0.03;
@@ -1914,6 +1914,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
         if (bpVal > 218200) {
           bpVal = 218200;
         }
+      }
+      if (month == widget.shortMonth) {
         bpController.text = bpVal.toString();
       }
       monthData['bp'] = bpVal.toString();
@@ -2085,7 +2087,13 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
 
       if (needsJulyIncrement || needsJanuaryIncrement) {
         String nextIncrementMonth = needsJulyIncrement ? 'jul' : 'jan';
-        final incrementedData = await _calculateData(nextIncrementMonth, isIncrement: true, overridesToUse: {});
+        int baseBp = int.tryParse(monthData['bp']?.toString() ?? '0') ?? (int.tryParse(bpController.text) ?? 0);
+        final incrementedData = await _calculateData(
+          nextIncrementMonth,
+          customBp: baseBp,
+          isIncrement: true,
+          overridesToUse: {},
+        );
         DatabaseReference nextMonthNodeRef = userMonthDataRef.child(nextIncrementMonth).child(widget.biometricId);
         await nextMonthNodeRef.update(incrementedData);
       }
@@ -2168,6 +2176,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
           }
         }
 
+        int currentBp = int.tryParse(bpController.text) ?? 0;
+
         for (int i = targetIndex; i < months.length; i++) {
           final currentMonth = months[i];
 
@@ -2188,14 +2198,25 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
             await monthRef.child(currentMonth).child(widget.biometricId).update(monthData);
           } else {
             updatedmonths.add(currentMonth);
-            if ((widget.shortMonth != 'jul' && currentMonth == 'jul' && mIncrement == 'JULY') ||
-                (widget.shortMonth != 'jan' && currentMonth == 'jan' && mIncrement == 'JANUARY')) {
-              final incData = await _calculateData(currentMonth, isIncrement: true, overridesToUse: {});
-              await monthRef.child(currentMonth).child(widget.biometricId).update(incData);
-              continue;
+
+            bool isIncrementMonth = (currentMonth == 'jul' && mIncrement == 'JULY') ||
+                (currentMonth == 'jan' && mIncrement == 'JANUARY');
+
+            if (isIncrementMonth) {
+              int prevBp = currentBp;
+              double incrementAmount = prevBp * 0.03;
+              int incAmountInt = ((incrementAmount + 50) ~/ 100) * 100;
+              currentBp = prevBp + incAmountInt;
+              if (currentBp > 218200) currentBp = 218200;
+            } else if (i > targetIndex) {
+              // Carry forward currentBp from previous month
+            } else {
+              currentBp = int.tryParse(bpController.text) ?? currentBp;
             }
+
             final monthDataForCurrent = await _calculateData(
               currentMonth,
+              customBp: currentBp,
               overridesToUse: currentMonth == widget.shortMonth ? manualOverrides : {},
             );
 

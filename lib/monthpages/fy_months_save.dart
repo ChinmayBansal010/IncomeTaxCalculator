@@ -458,6 +458,9 @@ class _FyMonthsSavePageState extends State<FyMonthsSavePage> {
     int targetIndex = monthKeys.indexOf(startMonth);
     if (targetIndex == -1) targetIndex = 0;
 
+    int currentBp = int.tryParse(empMainDetails['bp']?.toString() ?? '0') ??
+        int.tryParse(monthData['bp']?.toString() ?? '0') ?? 0;
+
     for (int i = targetIndex; i < monthKeys.length; i++) {
       final currentMonth = monthKeys[i];
 
@@ -487,16 +490,27 @@ class _FyMonthsSavePageState extends State<FyMonthsSavePage> {
         updatedMonths.add(currentMonth);
 
         // Check Increment
-        bool isIncrement = (startMonth != 'jul' && currentMonth == 'jul' && mIncrement == 'JULY') ||
-            (startMonth != 'jan' && currentMonth == 'jan' && mIncrement == 'JANUARY');
+        bool isIncrementMonth = (currentMonth == 'jul' && mIncrement == 'JULY') ||
+            (currentMonth == 'jan' && mIncrement == 'JANUARY');
 
-        if (isIncrement) {
-          int bp = int.tryParse(monthData['bp']?.toString() ?? '0') ?? 0;
-          double incrementAmount = bp * 0.03;
-          incrementAmount = ((incrementAmount + 50) ~/ 100) * 100;
-          bp = bp + incrementAmount.toInt();
-          if (bp > 218200) bp = 218200;
-          monthData['bp'] = bp.toString();
+        if (isIncrementMonth) {
+          int prevBp = currentBp;
+          if (i == targetIndex && i > 0) {
+            String prevMonthKey = monthKeys[i - 1];
+            if (allExistingMonthData.containsKey(prevMonthKey) &&
+                allExistingMonthData[prevMonthKey]!.containsKey(bioId)) {
+              prevBp = int.tryParse(allExistingMonthData[prevMonthKey]![bioId]!['bp']?.toString() ?? '') ?? currentBp;
+            }
+          }
+          double incrementAmount = prevBp * 0.03;
+          int incAmountInt = ((incrementAmount + 50) ~/ 100) * 100;
+          currentBp = prevBp + incAmountInt;
+          if (currentBp > 218200) currentBp = 218200;
+          monthData['bp'] = currentBp.toString();
+        } else if (i > targetIndex) {
+          monthData['bp'] = currentBp.toString();
+        } else {
+          currentBp = int.tryParse(monthData['bp']?.toString() ?? '0') ?? currentBp;
         }
 
         Map<String, String> calculatedData = _computeMonthData(
