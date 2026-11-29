@@ -1249,6 +1249,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
   }
 
   Widget _buildCheckboxInputField({
+    Key? key,
     required String label,
     required TextEditingController controller,
     required IconData icon,
@@ -1258,6 +1259,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
     FocusNode? focusNode,
   }) {
     return LayoutBuilder(
+      key: key,
       builder: (context, constraints) {
         final isMobile = MediaQuery.of(context).size.width < 600;
 
@@ -1290,6 +1292,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
             ),
             Expanded(
               child: AnimatedInputField(
+                key: key,
                 label: label,
                 controller: controller,
                 icon: icon,
@@ -1512,28 +1515,28 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                           Builder(
                             builder: (context) {
                               final allowanceSpecs = [
-                                _FormFieldSpec(fieldKey: 'bp', controller: bpController, widget: AnimatedInputField(label: "BP", controller: bpController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('bp'), onChanged: (val) { _onFieldChanged('bp', val); isBpChanged = true; })),
-                                _FormFieldSpec(fieldKey: 'da', controller: daController, widget: AnimatedInputField(label: "DA", controller: daController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('da'), onChanged: (val) => _onAutoCalculatedFieldChanged('da', val))),
-                                _FormFieldSpec(fieldKey: 'hra', controller: hraController, widget: AnimatedInputField(label: "HRA", controller: hraController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('hra'), onChanged: (val) => _onAutoCalculatedFieldChanged('hra', val))),
-                                _FormFieldSpec(fieldKey: 'npa', controller: npaController, widget: AnimatedInputField(label: "NPA", controller: npaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('npa'), onChanged: (val) => _onAutoCalculatedFieldChanged('npa', val))),
-                                _FormFieldSpec(fieldKey: 'splpay', controller: splpayController, widget: AnimatedInputField(label: "SPECIAL PAY", controller: splpayController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('splpay'), onChanged: (val) => _onFieldChanged('splpay', val))),
-                                _FormFieldSpec(fieldKey: 'conv', controller: convController, widget: AnimatedInputField(label: "CONVEYANCE", controller: convController, icon: Icons.directions_car_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('conv'), onChanged: (val) => _onFieldChanged('conv', val))),
-                                _FormFieldSpec(fieldKey: 'pg', controller: pgController, widget: AnimatedInputField(label: "PG", controller: pgController, icon: Icons.school_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('pg'), onChanged: (val) => _onFieldChanged('pg', val))),
-                                _FormFieldSpec(fieldKey: 'annual', controller: annualController, widget: AnimatedInputField(label: "ANNUAL", controller: annualController, icon: Icons.event_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('annual'), onChanged: (val) => _onFieldChanged('annual', val))),
-                                _FormFieldSpec(fieldKey: 'uniform', controller: uniformController, widget: AnimatedInputField(label: "UNIFORM", controller: uniformController, icon: Icons.checkroom_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('uniform'), onChanged: (val) => _onFieldChanged('uniform', val))),
-                                _FormFieldSpec(fieldKey: 'nursing', controller: nursingController, widget: AnimatedInputField(label: "NURSING", controller: nursingController, icon: Icons.local_hospital_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('nursing'), onChanged: (val) => _onFieldChanged('nursing', val))),
-                                _FormFieldSpec(fieldKey: 'ta', controller: taController, widget: AnimatedInputField(label: "TA", controller: taController, icon: Icons.flight_takeoff_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ta'), onChanged: (val) { _onFieldChanged('ta', val); isTaChanged = true; })),
-                                _FormFieldSpec(fieldKey: 'daonta', controller: daontaController, widget: AnimatedInputField(label: "DA ON TA", controller: daontaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('daonta'), onChanged: (val) => _onAutoCalculatedFieldChanged('daonta', val))),
-                                _FormFieldSpec(fieldKey: 'medical', controller: medicalController, widget: AnimatedInputField(label: "MEDICAL", controller: medicalController, icon: Icons.medical_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('medical'), onChanged: (val) => _onFieldChanged('medical', val))),
-                                _FormFieldSpec(fieldKey: 'dirt', controller: dirtController, widget: AnimatedInputField(label: "DIRT", controller: dirtController, icon: Icons.cleaning_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('dirt'), onChanged: (val) => _onFieldChanged('dirt', val))),
-                                _FormFieldSpec(fieldKey: 'washing', controller: washingController, widget: AnimatedInputField(label: "WASHING", controller: washingController, icon: Icons.local_laundry_service_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('washing'), onChanged: (val) => _onFieldChanged('washing', val))),
-                                _FormFieldSpec(fieldKey: 'tb', controller: tbController, widget: AnimatedInputField(label: "TB", controller: tbController, icon: Icons.sick_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('tb'), onChanged: (val) => _onFieldChanged('tb', val))),
-                                _FormFieldSpec(fieldKey: 'night', controller: nightController, widget: AnimatedInputField(label: "NIGHT", controller: nightController, icon: Icons.nights_stay_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('night'), onChanged: (val) => _onFieldChanged('night', val))),
-                                _FormFieldSpec(fieldKey: 'drive', controller: driveController, widget: AnimatedInputField(label: "CONTINGENCY", controller: driveController, icon: Icons.warning_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('drive'), onChanged: (val) => _onFieldChanged('drive', val))),
-                                _FormFieldSpec(fieldKey: 'cycle', controller: cycleController, widget: AnimatedInputField(label: "CYCLE", controller: cycleController, icon: Icons.pedal_bike_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('cycle'), onChanged: (val) => _onFieldChanged('cycle', val))),
-                                _FormFieldSpec(fieldKey: 'pca', controller: pcaController, widget: AnimatedInputField(label: "PCA", controller: pcaController, icon: Icons.computer_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('pca'), onChanged: (val) => _onFieldChanged('pca', val))),
-                                _FormFieldSpec(fieldKey: 'ot', controller: otController, widget: AnimatedInputField(label: "OT", controller: otController, icon: Icons.computer_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ot'), onChanged: (val) => _onFieldChanged('ot', val))),
-                                _FormFieldSpec(fieldKey: 'daext1', controller: daext1Controller, widget: AnimatedInputField(label: "OTHER ALLOWANCE", controller: daext1Controller, icon: Icons.more_horiz_rounded, readOnly: true, onTap: () => _showCustomDaextDialog(context), suffixIcon: IconButton(icon: const Icon(Icons.playlist_add_rounded, color: Color(0xFF2563EB)), tooltip: "Manage Custom Other Allowances", onPressed: () => _showCustomDaextDialog(context)), focusNode: _getFocusNode('daext1'))),
+                                _FormFieldSpec(fieldKey: 'bp', controller: bpController, widget: AnimatedInputField(key: const ValueKey('field_bp'), label: "BP", controller: bpController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('bp'), onChanged: (val) { _onFieldChanged('bp', val); isBpChanged = true; })),
+                                _FormFieldSpec(fieldKey: 'da', controller: daController, widget: AnimatedInputField(key: const ValueKey('field_da'), label: "DA", controller: daController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('da'), onChanged: (val) => _onAutoCalculatedFieldChanged('da', val))),
+                                _FormFieldSpec(fieldKey: 'hra', controller: hraController, widget: AnimatedInputField(key: const ValueKey('field_hra'), label: "HRA", controller: hraController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('hra'), onChanged: (val) => _onAutoCalculatedFieldChanged('hra', val))),
+                                _FormFieldSpec(fieldKey: 'npa', controller: npaController, widget: AnimatedInputField(key: const ValueKey('field_npa'), label: "NPA", controller: npaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('npa'), onChanged: (val) => _onAutoCalculatedFieldChanged('npa', val))),
+                                _FormFieldSpec(fieldKey: 'splpay', controller: splpayController, widget: AnimatedInputField(key: const ValueKey('field_splpay'), label: "SPECIAL PAY", controller: splpayController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('splpay'), onChanged: (val) => _onFieldChanged('splpay', val))),
+                                _FormFieldSpec(fieldKey: 'conv', controller: convController, widget: AnimatedInputField(key: const ValueKey('field_conv'), label: "CONVEYANCE", controller: convController, icon: Icons.directions_car_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('conv'), onChanged: (val) => _onFieldChanged('conv', val))),
+                                _FormFieldSpec(fieldKey: 'pg', controller: pgController, widget: AnimatedInputField(key: const ValueKey('field_pg'), label: "PG", controller: pgController, icon: Icons.school_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('pg'), onChanged: (val) => _onFieldChanged('pg', val))),
+                                _FormFieldSpec(fieldKey: 'annual', controller: annualController, widget: AnimatedInputField(key: const ValueKey('field_annual'), label: "ANNUAL", controller: annualController, icon: Icons.event_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('annual'), onChanged: (val) => _onFieldChanged('annual', val))),
+                                _FormFieldSpec(fieldKey: 'uniform', controller: uniformController, widget: AnimatedInputField(key: const ValueKey('field_uniform'), label: "UNIFORM", controller: uniformController, icon: Icons.checkroom_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('uniform'), onChanged: (val) => _onFieldChanged('uniform', val))),
+                                _FormFieldSpec(fieldKey: 'nursing', controller: nursingController, widget: AnimatedInputField(key: const ValueKey('field_nursing'), label: "NURSING", controller: nursingController, icon: Icons.local_hospital_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('nursing'), onChanged: (val) => _onFieldChanged('nursing', val))),
+                                _FormFieldSpec(fieldKey: 'ta', controller: taController, widget: AnimatedInputField(key: const ValueKey('field_ta'), label: "TA", controller: taController, icon: Icons.flight_takeoff_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ta'), onChanged: (val) { _onFieldChanged('ta', val); isTaChanged = true; })),
+                                _FormFieldSpec(fieldKey: 'daonta', controller: daontaController, widget: AnimatedInputField(key: const ValueKey('field_daonta'), label: "DA ON TA", controller: daontaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('daonta'), onChanged: (val) => _onAutoCalculatedFieldChanged('daonta', val))),
+                                _FormFieldSpec(fieldKey: 'medical', controller: medicalController, widget: AnimatedInputField(key: const ValueKey('field_medical'), label: "MEDICAL", controller: medicalController, icon: Icons.medical_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('medical'), onChanged: (val) => _onFieldChanged('medical', val))),
+                                _FormFieldSpec(fieldKey: 'dirt', controller: dirtController, widget: AnimatedInputField(key: const ValueKey('field_dirt'), label: "DIRT", controller: dirtController, icon: Icons.cleaning_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('dirt'), onChanged: (val) => _onFieldChanged('dirt', val))),
+                                _FormFieldSpec(fieldKey: 'washing', controller: washingController, widget: AnimatedInputField(key: const ValueKey('field_washing'), label: "WASHING", controller: washingController, icon: Icons.local_laundry_service_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('washing'), onChanged: (val) => _onFieldChanged('washing', val))),
+                                _FormFieldSpec(fieldKey: 'tb', controller: tbController, widget: AnimatedInputField(key: const ValueKey('field_tb'), label: "TB", controller: tbController, icon: Icons.sick_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('tb'), onChanged: (val) => _onFieldChanged('tb', val))),
+                                _FormFieldSpec(fieldKey: 'night', controller: nightController, widget: AnimatedInputField(key: const ValueKey('field_night'), label: "NIGHT", controller: nightController, icon: Icons.nights_stay_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('night'), onChanged: (val) => _onFieldChanged('night', val))),
+                                _FormFieldSpec(fieldKey: 'drive', controller: driveController, widget: AnimatedInputField(key: const ValueKey('field_drive'), label: "CONTINGENCY", controller: driveController, icon: Icons.warning_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('drive'), onChanged: (val) => _onFieldChanged('drive', val))),
+                                _FormFieldSpec(fieldKey: 'cycle', controller: cycleController, widget: AnimatedInputField(key: const ValueKey('field_cycle'), label: "CYCLE", controller: cycleController, icon: Icons.pedal_bike_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('cycle'), onChanged: (val) => _onFieldChanged('cycle', val))),
+                                _FormFieldSpec(fieldKey: 'pca', controller: pcaController, widget: AnimatedInputField(key: const ValueKey('field_pca'), label: "PCA", controller: pcaController, icon: Icons.computer_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('pca'), onChanged: (val) => _onFieldChanged('pca', val))),
+                                _FormFieldSpec(fieldKey: 'ot', controller: otController, widget: AnimatedInputField(key: const ValueKey('field_ot'), label: "OT", controller: otController, icon: Icons.computer_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ot'), onChanged: (val) => _onFieldChanged('ot', val))),
+                                _FormFieldSpec(fieldKey: 'daext1', controller: daext1Controller, widget: AnimatedInputField(key: const ValueKey('field_daext1'), label: "OTHER ALLOWANCE", controller: daext1Controller, icon: Icons.more_horiz_rounded, readOnly: true, onTap: () => _showCustomDaextDialog(context), suffixIcon: IconButton(icon: const Icon(Icons.playlist_add_rounded, color: Color(0xFF2563EB)), tooltip: "Manage Custom Other Allowances", onPressed: () => _showCustomDaextDialog(context)), focusNode: _getFocusNode('daext1'))),
                               ];
 
                               final List<Widget> activeAllowanceWidgets = [];
@@ -1580,19 +1583,20 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                           Builder(
                             builder: (context) {
                               final deductionSpecs = [
-                                _FormFieldSpec(fieldKey: 'incometax', controller: incometaxController, widget: AnimatedInputField(label: "INCOME TAX", controller: incometaxController, icon: Icons.request_quote_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('incometax'), onChanged: (val) => _onFieldChanged('incometax', val))),
-                                _FormFieldSpec(fieldKey: 'gis', controller: gisController, widget: AnimatedInputField(label: "GIS", controller: gisController, icon: Icons.security_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('gis'), onChanged: (val) => _onFieldChanged('gis', val))),
-                                _FormFieldSpec(fieldKey: 'slf', controller: slfController, widget: AnimatedInputField(label: "SLF", controller: slfController, icon: Icons.savings_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('slf'), onChanged: (val) => _onFieldChanged('slf', val))),
-                                _FormFieldSpec(fieldKey: 'society', controller: societyController, widget: AnimatedInputField(label: "SOCIETY", controller: societyController, icon: Icons.groups_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('society'), onChanged: (val) => _onFieldChanged('society', val))),
-                                _FormFieldSpec(fieldKey: 'recovery', controller: recoveryController, widget: AnimatedInputField(label: "RECOVERY", controller: recoveryController, icon: Icons.restore_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('recovery'), onChanged: (val) => _onFieldChanged('recovery', val))),
-                                _FormFieldSpec(fieldKey: 'wf', controller: wfController, widget: AnimatedInputField(label: "WIDOW WELFARE FUND", controller: wfController, icon: Icons.volunteer_activism_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('wf'), onChanged: (val) => _onFieldChanged('wf', val))),
-                                _FormFieldSpec(fieldKey: 'med', controller: medController, widget: AnimatedInputField(label: "MCD-EHS", controller: medController, icon: Icons.health_and_safety_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('med'), onChanged: (val) => _onFieldChanged('med', val))),
-                                _FormFieldSpec(fieldKey: 'water', controller: waterController, widget: AnimatedInputField(label: "WATER CHARGES", controller: waterController, icon: Icons.water_drop_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('water'), onChanged: (val) => _onFieldChanged('water', val))),
-                                _FormFieldSpec(fieldKey: 'other', controller: otherController, widget: AnimatedInputField(label: "OTHER", controller: otherController, icon: Icons.more_horiz_rounded, readOnly: true, onTap: () => _showCustomOtherDialog(context), suffixIcon: IconButton(icon: const Icon(Icons.playlist_add_rounded, color: Color(0xFF2563EB)), tooltip: "Manage Custom Other Entries", onPressed: () => _showCustomOtherDialog(context)), focusNode: _getFocusNode('other'))),
+                                _FormFieldSpec(fieldKey: 'incometax', controller: incometaxController, widget: AnimatedInputField(key: const ValueKey('field_incometax'), label: "INCOME TAX", controller: incometaxController, icon: Icons.request_quote_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('incometax'), onChanged: (val) => _onFieldChanged('incometax', val))),
+                                _FormFieldSpec(fieldKey: 'gis', controller: gisController, widget: AnimatedInputField(key: const ValueKey('field_gis'), label: "GIS", controller: gisController, icon: Icons.security_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('gis'), onChanged: (val) => _onFieldChanged('gis', val))),
+                                _FormFieldSpec(fieldKey: 'slf', controller: slfController, widget: AnimatedInputField(key: const ValueKey('field_slf'), label: "SLF", controller: slfController, icon: Icons.savings_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('slf'), onChanged: (val) => _onFieldChanged('slf', val))),
+                                _FormFieldSpec(fieldKey: 'society', controller: societyController, widget: AnimatedInputField(key: const ValueKey('field_society'), label: "SOCIETY", controller: societyController, icon: Icons.groups_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('society'), onChanged: (val) => _onFieldChanged('society', val))),
+                                _FormFieldSpec(fieldKey: 'recovery', controller: recoveryController, widget: AnimatedInputField(key: const ValueKey('field_recovery'), label: "RECOVERY", controller: recoveryController, icon: Icons.restore_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('recovery'), onChanged: (val) => _onFieldChanged('recovery', val))),
+                                _FormFieldSpec(fieldKey: 'wf', controller: wfController, widget: AnimatedInputField(key: const ValueKey('field_wf'), label: "WIDOW WELFARE FUND", controller: wfController, icon: Icons.volunteer_activism_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('wf'), onChanged: (val) => _onFieldChanged('wf', val))),
+                                _FormFieldSpec(fieldKey: 'med', controller: medController, widget: AnimatedInputField(key: const ValueKey('field_med'), label: "MCD-EHS", controller: medController, icon: Icons.health_and_safety_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('med'), onChanged: (val) => _onFieldChanged('med', val))),
+                                _FormFieldSpec(fieldKey: 'water', controller: waterController, widget: AnimatedInputField(key: const ValueKey('field_water'), label: "WATER CHARGES", controller: waterController, icon: Icons.water_drop_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('water'), onChanged: (val) => _onFieldChanged('water', val))),
+                                _FormFieldSpec(fieldKey: 'other', controller: otherController, widget: AnimatedInputField(key: const ValueKey('field_other'), label: "OTHER", controller: otherController, icon: Icons.more_horiz_rounded, readOnly: true, onTap: () => _showCustomOtherDialog(context), suffixIcon: IconButton(icon: const Icon(Icons.playlist_add_rounded, color: Color(0xFF2563EB)), tooltip: "Manage Custom Other Entries", onPressed: () => _showCustomOtherDialog(context)), focusNode: _getFocusNode('other'))),
                                 _FormFieldSpec(
                                   fieldKey: 'gpf',
                                   controller: gpfController,
                                   widget: _buildCheckboxInputField(
+                                    key: const ValueKey('field_gpf'),
                                     label: "GPF",
                                     controller: gpfController,
                                     icon: Icons.savings_rounded,
@@ -1613,6 +1617,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                   fieldKey: 'nps',
                                   controller: npsController,
                                   widget: _buildCheckboxInputField(
+                                    key: const ValueKey('field_nps'),
                                     label: "NPS",
                                     controller: npsController,
                                     icon: Icons.account_balance_rounded,
@@ -1637,6 +1642,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                   fieldKey: 'epf',
                                   controller: epfController,
                                   widget: _buildCheckboxInputField(
+                                    key: const ValueKey('field_epf'),
                                     label: "EPF",
                                     controller: epfController,
                                     icon: Icons.account_balance_wallet_rounded,
@@ -1661,6 +1667,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                   fieldKey: 'esi',
                                   controller: esiController,
                                   widget: _buildCheckboxInputField(
+                                    key: const ValueKey('field_esi'),
                                     label: "ESI",
                                     controller: esiController,
                                     icon: Icons.medical_information_rounded,
@@ -2025,10 +2032,10 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
 
       // Gross Salary: Automatically calculated from all allowance components in monthData
       double grossTotal = 0;
-      allowanceControllers.keys.forEach((key) {
+      for (final key in allowanceControllers.keys) {
         double val = double.tryParse(monthData[key]?.toString() ?? '0') ?? 0;
         grossTotal += val;
-      });
+      }
       int grossVal = grossTotal.round();
       monthData['gross'] = grossVal.toString();
       if (month == widget.shortMonth) {
@@ -2073,7 +2080,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
       monthData['epf'] = monthData['esi'] = '0';
 
       if (activeOverrides.contains('esi')) {
-        int esiVal = int.tryParse(monthData['esi']?.toString() ?? esiController.text) ?? 0;
+        int esiVal = int.tryParse(esiController.text.isNotEmpty ? esiController.text : (monthData['esi']?.toString() ?? '0')) ?? 0;
         monthData['esi'] = esiVal.toString();
         if (month == widget.shortMonth) esiController.text = esiVal.toString();
       } else if (esichk) {
@@ -2085,10 +2092,13 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
           monthData['esi'] = '0';
           if (month == widget.shortMonth) esiController.text = '0';
         }
+      } else {
+        monthData['esi'] = '0';
+        if (month == widget.shortMonth) esiController.text = '0';
       }
 
       if (activeOverrides.contains('epf')) {
-        int epfVal = int.tryParse(monthData['epf']?.toString() ?? epfController.text) ?? 0;
+        int epfVal = int.tryParse(epfController.text.isNotEmpty ? epfController.text : (monthData['epf']?.toString() ?? '0')) ?? 0;
         monthData['epf'] = epfVal.toString();
         if (month == widget.shortMonth) epfController.text = epfVal.toString();
       } else if (epfchk) {
@@ -2097,6 +2107,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
         int epfVal = (grossVal >= ceiling) ? maxEpf : (grossVal * 0.12).round();
         monthData['epf'] = epfVal.toString();
         if (month == widget.shortMonth) epfController.text = epfVal.toString();
+      } else {
+        monthData['epf'] = '0';
+        if (month == widget.shortMonth) epfController.text = '0';
       }
 
       final Map<String, TextEditingController> dedControllers = {
@@ -2462,10 +2475,10 @@ class _AnimatedInputFieldState extends State<AnimatedInputField> {
                   } else if (!isEffectivelyReadOnly &&
                       widget.keyboardType == TextInputType.number &&
                       widget.controller.text == '0') {
-                    widget.controller.text = '';
-                    if (widget.onChanged != null) {
-                      widget.onChanged!('');
-                    }
+                    widget.controller.selection = TextSelection(
+                      baseOffset: 0,
+                      extentOffset: widget.controller.text.length,
+                    );
                   }
                 },
                 style: TextStyle(
