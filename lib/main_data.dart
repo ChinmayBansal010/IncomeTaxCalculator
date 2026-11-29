@@ -4,6 +4,7 @@ import 'main/main_update.dart';
 import 'main/main_add.dart';
 import 'place_of_duty_page.dart';
 import 'shared.dart';
+import 'advanced_filter.dart';
 
 class MainDataPage extends StatefulWidget {
   const MainDataPage({super.key});
@@ -20,6 +21,7 @@ class _MainDataPageState extends State<MainDataPage> with SingleTickerProviderSt
   bool isLoading = true;
   String errorMessage = '';
   TextEditingController searchController = TextEditingController();
+  final AdvancedFilterData _advancedFilter = AdvancedFilterData();
   late AnimationController _animationController;
 
   @override
@@ -75,7 +77,8 @@ class _MainDataPageState extends State<MainDataPage> with SingleTickerProviderSt
       filteredData = Map.fromEntries(biometricData.entries.where((entry) {
         String biometricId = entry.key.toLowerCase();
         String name = entry.value['name']?.toLowerCase() ?? '';
-        return biometricId.contains(query) || name.contains(query);
+        bool matchesSearch = biometricId.contains(query) || name.contains(query);
+        return matchesSearch && _advancedFilter.matches(entry.value);
       }));
       _updateSortedKeys();
     });
@@ -163,6 +166,11 @@ class _MainDataPageState extends State<MainDataPage> with SingleTickerProviderSt
                   children: [
                     _buildCustomAppBar(),
                     _buildFloatingSearchBar(),
+                    AdvancedFilterWidget(
+                      filterData: _advancedFilter,
+                      records: biometricData,
+                      onFilterChanged: _filterData,
+                    ),
                     Expanded(
                       child: _buildMainContent(),
                     ),
@@ -262,7 +270,7 @@ class _MainDataPageState extends State<MainDataPage> with SingleTickerProviderSt
                           const Icon(Icons.people_alt_rounded, color: Colors.white, size: 14),
                           const SizedBox(width: 6),
                           Text(
-                            isLoading ? "Loading..." : "${biometricData.length} Total Records",
+                            isLoading ? "Loading..." : "${sortedKeys.length} Matching Records",
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 13,

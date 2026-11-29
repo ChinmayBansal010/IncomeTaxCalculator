@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:incometax/deduction/deduction_save.dart';
 import 'package:incometax/deduction/deduction_all.dart';
+import 'package:incometax/advanced_filter.dart';
 import 'shared.dart';
 
 class DeductionPage extends StatefulWidget {
@@ -21,6 +22,7 @@ class _DeductionPageState extends State<DeductionPage> with SingleTickerProvider
   bool shouldRefetch = true;
   String errorMessage = '';
   TextEditingController searchController = TextEditingController();
+  final AdvancedFilterData _advancedFilter = AdvancedFilterData();
   late AnimationController _animationController;
 
   @override
@@ -77,7 +79,8 @@ class _DeductionPageState extends State<DeductionPage> with SingleTickerProvider
       filteredData = Map.fromEntries(biometricData.entries.where((entry) {
         String biometricId = entry.key.toLowerCase();
         String name = entry.value['name']?.toLowerCase() ?? '';
-        return biometricId.contains(query) || name.contains(query);
+        bool matchesSearch = biometricId.contains(query) || name.contains(query);
+        return matchesSearch && _advancedFilter.matches(entry.value);
       }));
       _updateSortedKeys();
     });
@@ -242,6 +245,11 @@ class _DeductionPageState extends State<DeductionPage> with SingleTickerProvider
                   children: [
                     _buildCustomAppBar(),
                     _buildFloatingSearchBar(),
+                    AdvancedFilterWidget(
+                      filterData: _advancedFilter,
+                      records: biometricData,
+                      onFilterChanged: _filterData,
+                    ),
                     Expanded(
                       child: _buildMainContent(),
                     ),

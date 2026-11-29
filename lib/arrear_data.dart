@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:incometax/arrear/arrear_save.dart';
+import 'package:incometax/advanced_filter.dart';
 import 'shared.dart';
 
 class ArrearPage extends StatefulWidget {
@@ -20,6 +21,7 @@ class _ArrearPageState extends State<ArrearPage> with SingleTickerProviderStateM
   bool shouldRefetch = true;
   String errorMessage = '';
   TextEditingController searchController = TextEditingController();
+  final AdvancedFilterData _advancedFilter = AdvancedFilterData();
   late AnimationController _animationController;
 
   @override
@@ -76,7 +78,8 @@ class _ArrearPageState extends State<ArrearPage> with SingleTickerProviderStateM
       filteredData = Map.fromEntries(biometricData.entries.where((entry) {
         String biometricId = entry.key.toLowerCase();
         String name = entry.value['name']?.toLowerCase() ?? '';
-        return biometricId.contains(query) || name.contains(query);
+        bool matchesSearch = biometricId.contains(query) || name.contains(query);
+        return matchesSearch && _advancedFilter.matches(entry.value);
       }));
       _updateSortedKeys();
     });
@@ -164,6 +167,11 @@ class _ArrearPageState extends State<ArrearPage> with SingleTickerProviderStateM
                   children: [
                     _buildCustomAppBar(),
                     _buildFloatingSearchBar(),
+                    AdvancedFilterWidget(
+                      filterData: _advancedFilter,
+                      records: biometricData,
+                      onFilterChanged: _filterData,
+                    ),
                     Expanded(
                       child: _buildMainContent(),
                     ),
@@ -236,7 +244,7 @@ class _ArrearPageState extends State<ArrearPage> with SingleTickerProviderStateM
                           const Icon(Icons.account_balance_wallet_rounded, color: Colors.white, size: 14),
                           const SizedBox(width: 6),
                           Text(
-                            isLoading ? "Loading..." : "${biometricData.length} Records",
+                            isLoading ? "Loading..." : "${sortedKeys.length} Matching Records",
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 13,

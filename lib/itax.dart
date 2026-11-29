@@ -11,6 +11,7 @@ import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xls;
 import 'package:universal_html/html.dart' as uh show AnchorElement;
 import 'package:intl/intl.dart';
 import 'dart:convert';
+import 'package:incometax/advanced_filter.dart';
 
 enum ExportAllMode { defaultId, pan, name, runOnly }
 
@@ -45,6 +46,7 @@ class _ItaxPageState extends State<ItaxPage>
   bool shouldRefetch = true;
   String errorMessage = '';
   TextEditingController searchController = TextEditingController();
+  final AdvancedFilterData _advancedFilter = AdvancedFilterData();
   late AnimationController _animationController;
 
   bool toLoad = false;
@@ -141,10 +143,16 @@ class _ItaxPageState extends State<ItaxPage>
       filteredData = Map.fromEntries(biometricData.entries.where((entry) {
         String biometricId = entry.key.toLowerCase();
         String name = entry.value['name']?.toLowerCase() ?? '';
-        return biometricId.contains(query) || name.contains(query);
+        bool matchesSearch = biometricId.contains(query) || name.contains(query);
+        return matchesSearch && _advancedFilter.matches(entry.value);
       }));
       sortedKeys = filteredData.keys.toList()
-        ..sort((a, b) => int.parse(a).compareTo(int.parse(b)));
+        ..sort((a, b) {
+          int? numA = int.tryParse(a);
+          int? numB = int.tryParse(b);
+          if (numA != null && numB != null) return numA.compareTo(numB);
+          return a.compareTo(b);
+        });
     });
   }
 
@@ -1157,7 +1165,12 @@ class _ItaxPageState extends State<ItaxPage>
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        AdvancedFilterWidget(
+          filterData: _advancedFilter,
+          records: biometricData,
+          onFilterChanged: _filterData,
+        ),
+        const SizedBox(height: 10),
         Expanded(
           child: isLoading
               ? const Center(child: CircularProgressIndicator())
@@ -8444,8 +8457,13 @@ class _ItaxPageState extends State<ItaxPage>
     });
 
     try {
-      var sortedEntries = biometricData.entries.toList()
-        ..sort((a, b) => int.parse(a.key).compareTo(int.parse(b.key)));
+      var sortedEntries = filteredData.entries.toList()
+        ..sort((a, b) {
+          int? numA = int.tryParse(a.key);
+          int? numB = int.tryParse(b.key);
+          if (numA != null && numB != null) return numA.compareTo(numB);
+          return a.key.compareTo(b.key);
+        });
 
       Map<String, dynamic> sortedBiometricData = Map.fromEntries(sortedEntries);
       List<String> biometricIds = sortedBiometricData.keys.toList();

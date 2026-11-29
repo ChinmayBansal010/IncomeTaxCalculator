@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:incometax/monthpages/month_navigation.dart';
 import 'package:incometax/monthpages/fy_months_save.dart';
+import 'package:incometax/advanced_filter.dart';
 import 'shared.dart';
 
 class MonthDataPage extends StatefulWidget {
@@ -20,6 +21,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
   bool shouldRefetch = true;
   String errorMessage = '';
   TextEditingController searchController = TextEditingController();
+  final AdvancedFilterData _advancedFilter = AdvancedFilterData();
   late AnimationController _animationController;
 
   @override
@@ -76,7 +78,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
       filteredData = Map.fromEntries(biometricData.entries.where((entry) {
         String biometricId = entry.key.toLowerCase();
         String name = entry.value['name']?.toLowerCase() ?? '';
-        return biometricId.contains(query) || name.contains(query);
+        bool matchesSearch = biometricId.contains(query) || name.contains(query);
+        return matchesSearch && _advancedFilter.matches(entry.value);
       }));
       _updateSortedKeys();
     });
@@ -164,6 +167,11 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                   children: [
                     _buildCustomAppBar(),
                     _buildFloatingSearchBar(),
+                    AdvancedFilterWidget(
+                      filterData: _advancedFilter,
+                      records: biometricData,
+                      onFilterChanged: _filterData,
+                    ),
                     Expanded(
                       child: _buildMainContent(),
                     ),
@@ -246,7 +254,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                           const Icon(Icons.people_alt_rounded, color: Colors.white, size: 14),
                           const SizedBox(width: 6),
                           Text(
-                            isLoading ? "Loading..." : "Total Records: ${biometricData.length}",
+                            isLoading ? "Loading..." : "Matching Records: ${sortedKeys.length}",
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 13,
