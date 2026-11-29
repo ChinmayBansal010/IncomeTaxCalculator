@@ -1921,8 +1921,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
       monthData['bp'] = bpVal.toString();
 
       if (activeOverrides.contains('npa')) {
-        npaVal = int.tryParse(npaController.text) ?? 0;
-        monthData['npa'] = npaController.text = npaVal.toString();
+        npaVal = int.tryParse(monthData['npa']?.toString() ?? npaController.text) ?? 0;
+        monthData['npa'] = npaVal.toString();
+        if (month == widget.shortMonth) npaController.text = npaVal.toString();
       } else {
         if (npachk) {
           npap = int.tryParse(percentageData['${month}n']?.toString() ?? '0') ?? 0;
@@ -1930,58 +1931,109 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
           if (npaVal + bpVal > 237500) {
             npaVal = npaVal - (bpVal + npaVal - 237500);
           }
-          monthData['npa'] = npaController.text = npaVal.toString();
+          monthData['npa'] = npaVal.toString();
+          if (month == widget.shortMonth) npaController.text = npaVal.toString();
         } else {
-          monthData['npa'] = npaController.text = '0';
+          monthData['npa'] = '0';
           npaVal = 0;
+          if (month == widget.shortMonth) npaController.text = '0';
         }
       }
 
       if (activeOverrides.contains('da')) {
-        int daVal = int.tryParse(daController.text) ?? 0;
-        monthData['da'] = daController.text = daVal.toString();
+        int daVal = int.tryParse(monthData['da']?.toString() ?? daController.text) ?? 0;
+        monthData['da'] = daVal.toString();
+        if (month == widget.shortMonth) daController.text = daVal.toString();
       } else {
         if (dachk) {
           dap = int.tryParse(percentageData['${month}d']?.toString() ?? '0') ?? 0;
-          monthData['da'] = daController.text = ((bpVal + npaVal) * (dap / 100)).round().toString();
+          int daVal = ((bpVal + npaVal) * (dap / 100)).round();
+          monthData['da'] = daVal.toString();
+          if (month == widget.shortMonth) daController.text = daVal.toString();
         } else {
-          monthData['da'] = daController.text = '0';
+          monthData['da'] = '0';
+          if (month == widget.shortMonth) daController.text = '0';
         }
       }
 
       if (activeOverrides.contains('hra')) {
-        int hraVal = int.tryParse(hraController.text) ?? 0;
-        monthData['hra'] = hraController.text = hraVal.toString();
+        int hraVal = int.tryParse(monthData['hra']?.toString() ?? hraController.text) ?? 0;
+        monthData['hra'] = hraVal.toString();
+        if (month == widget.shortMonth) hraController.text = hraVal.toString();
       } else {
         if (hrachk) {
           hrap = int.tryParse(percentageData['${month}h']?.toString() ?? '0') ?? 0;
-          monthData['hra'] = hraController.text = (bpVal * (hrap / 100)).round().toString();
+          int hraVal = (bpVal * (hrap / 100)).round();
+          monthData['hra'] = hraVal.toString();
+          if (month == widget.shortMonth) hraController.text = hraVal.toString();
         } else {
-          monthData['hra'] = hraController.text = '0';
+          monthData['hra'] = '0';
+          if (month == widget.shortMonth) hraController.text = '0';
         }
       }
 
       if (activeOverrides.contains('daonta')) {
-        int daontaVal = int.tryParse(daontaController.text) ?? 0;
-        monthData['daonta'] = daontaController.text = daontaVal.toString();
+        int daontaVal = int.tryParse(monthData['daonta']?.toString() ?? daontaController.text) ?? 0;
+        monthData['daonta'] = daontaVal.toString();
+        if (month == widget.shortMonth) daontaController.text = daontaVal.toString();
       } else {
         if (tachk) {
           tap = int.tryParse(percentageData['${month}d']?.toString() ?? '0') ?? 0;
-          monthData['daonta'] = daontaController.text = ((int.tryParse(taController.text) ?? 0) * (tap / 100)).round().toString();
+          int taVal = int.tryParse(monthData['ta']?.toString() ?? (taController.text.isNotEmpty ? taController.text : '0')) ?? 0;
+          int daontaVal = (taVal * (tap / 100)).round();
+          monthData['daonta'] = daontaVal.toString();
+          if (month == widget.shortMonth) daontaController.text = daontaVal.toString();
         } else {
-          monthData['daonta'] = daontaController.text = '0';
+          monthData['daonta'] = '0';
+          if (month == widget.shortMonth) daontaController.text = '0';
         }
       }
 
-      // Gross Salary: Automatically calculated from all allowance components (reflecting manual overrides)
-      var controllers = [
-        bpController, daController, hraController, npaController, splpayController, convController,
-        pgController, annualController, uniformController, nursingController, taController, daontaController,
-        medicalController, dirtController, washingController, tbController, nightController, driveController,
-        cycleController, pcaController, otController, daext1Controller, daext2Controller, daext3Controller, daext4Controller,
-      ];
-      double grossTotal = controllers.map((controller) => double.tryParse(controller.text) ?? 0).reduce((sum, value) => sum + value);
-      monthData['gross'] = grossController.text = grossTotal.round().toString();
+      final Map<String, TextEditingController> allowanceControllers = {
+        'bp': bpController,
+        'da': daController,
+        'hra': hraController,
+        'npa': npaController,
+        'splpay': splpayController,
+        'conv': convController,
+        'pg': pgController,
+        'annual': annualController,
+        'uniform': uniformController,
+        'nursing': nursingController,
+        'ta': taController,
+        'daonta': daontaController,
+        'medical': medicalController,
+        'dirt': dirtController,
+        'washing': washingController,
+        'tb': tbController,
+        'night': nightController,
+        'drive': driveController,
+        'cycle': cycleController,
+        'pca': pcaController,
+        'ot': otController,
+        'daext1': daext1Controller,
+        'daext2': daext2Controller,
+        'daext3': daext3Controller,
+        'daext4': daext4Controller,
+      };
+
+      allowanceControllers.forEach((key, controller) {
+        if (!monthData.containsKey(key) || monthData[key] == null) {
+          monthData[key] = controller.text.isNotEmpty ? controller.text : '0';
+        }
+      });
+
+      // Gross Salary: Automatically calculated from all allowance components in monthData
+      double grossTotal = 0;
+      allowanceControllers.keys.forEach((key) {
+        double val = double.tryParse(monthData[key]?.toString() ?? '0') ?? 0;
+        grossTotal += val;
+      });
+      int grossVal = grossTotal.round();
+      monthData['gross'] = grossVal.toString();
+      if (month == widget.shortMonth) {
+        grossController.text = grossVal.toString();
+      }
 
       if (npschk && gpfchk) {
         if (mounted) {
@@ -2003,54 +2055,99 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
       }
 
       if (activeOverrides.contains('nps')) {
-        int npsVal = int.tryParse(npsController.text) ?? 0;
-        monthData['nps'] = npsController.text = npsVal.toString();
+        int npsVal = int.tryParse(monthData['nps']?.toString() ?? npsController.text) ?? 0;
+        monthData['nps'] = npsVal.toString();
+        if (month == widget.shortMonth) npsController.text = npsVal.toString();
       } else if (npschk && !gpfchk) {
-        var npsControllersList = [bpController, npaController, daController];
-        double npsTotal = npsControllersList.map((controller) => double.tryParse(controller.text) ?? 0).reduce((sum, value) => sum + value);
-        monthData['nps'] = npsController.text = (npsTotal * 0.10).round().toString();
+        double npsTotal = (double.tryParse(monthData['bp']?.toString() ?? '0') ?? 0) +
+            (double.tryParse(monthData['npa']?.toString() ?? '0') ?? 0) +
+            (double.tryParse(monthData['da']?.toString() ?? '0') ?? 0);
+        int npsVal = (npsTotal * 0.10).round();
+        monthData['nps'] = npsVal.toString();
+        if (month == widget.shortMonth) npsController.text = npsVal.toString();
       } else {
-        monthData['nps'] = npsController.text = '0';
+        monthData['nps'] = '0';
+        if (month == widget.shortMonth) npsController.text = '0';
       }
 
       monthData['epf'] = monthData['esi'] = '0';
 
       if (activeOverrides.contains('esi')) {
-        int esiVal = int.tryParse(esiController.text) ?? 0;
-        monthData['esi'] = esiController.text = esiVal.toString();
+        int esiVal = int.tryParse(monthData['esi']?.toString() ?? esiController.text) ?? 0;
+        monthData['esi'] = esiVal.toString();
+        if (month == widget.shortMonth) esiController.text = esiVal.toString();
       } else if (esichk) {
-        if ((int.tryParse(monthData['gross']?.toString() ?? '0') ?? 0) <= 21000) {
-          monthData['esi'] = esiController.text = ((int.tryParse(monthData['gross']?.toString() ?? '0') ?? 0) * 0.0075).ceil().toString();
+        if (grossVal <= 21000) {
+          int esiVal = (grossVal * 0.0075).ceil();
+          monthData['esi'] = esiVal.toString();
+          if (month == widget.shortMonth) esiController.text = esiVal.toString();
+        } else {
+          monthData['esi'] = '0';
+          if (month == widget.shortMonth) esiController.text = '0';
         }
       }
 
       if (activeOverrides.contains('epf')) {
-        int epfVal = int.tryParse(epfController.text) ?? 0;
-        monthData['epf'] = epfController.text = epfVal.toString();
+        int epfVal = int.tryParse(monthData['epf']?.toString() ?? epfController.text) ?? 0;
+        monthData['epf'] = epfVal.toString();
+        if (month == widget.shortMonth) epfController.text = epfVal.toString();
       } else if (epfchk) {
-        final ceiling = getEpfWageCeiling(widget.shortMonth, sharedData.ccurrentYear);
-        final maxEpf = getMaxEpfContribution(widget.shortMonth, sharedData.ccurrentYear);
-        final grossVal = int.tryParse(monthData['gross']?.toString() ?? '0') ?? 0;
-        if (grossVal >= ceiling) {
-          monthData['epf'] = epfController.text = maxEpf.toString();
-        } else {
-          monthData['epf'] = epfController.text = (grossVal * 0.12).round().toString();
-        }
+        final ceiling = getEpfWageCeiling(month, sharedData.ccurrentYear);
+        final maxEpf = getMaxEpfContribution(month, sharedData.ccurrentYear);
+        int epfVal = (grossVal >= ceiling) ? maxEpf : (grossVal * 0.12).round();
+        monthData['epf'] = epfVal.toString();
+        if (month == widget.shortMonth) epfController.text = epfVal.toString();
       }
 
-      if (month == 'feb') incometaxController.text = '0';
+      final Map<String, TextEditingController> dedControllers = {
+        'incometax': incometaxController,
+        'gis': gisController,
+        'gpf': gpfController,
+        'nps': npsController,
+        'epf': epfController,
+        'esi': esiController,
+        'slf': slfController,
+        'society': societyController,
+        'recovery': recoveryController,
+        'wf': wfController,
+        'med': medController,
+        'water': waterController,
+        'other': otherController,
+        'ddext1': ddext1Controller,
+        'ddext2': ddext2Controller,
+        'ddext3': ddext3Controller,
+        'ddext4': ddext4Controller,
+      };
+
+      dedControllers.forEach((key, controller) {
+        if (!monthData.containsKey(key) || monthData[key] == null) {
+          monthData[key] = controller.text.isNotEmpty ? controller.text : '0';
+        }
+      });
+
+      if (month == 'feb') {
+        monthData['incometax'] = '0';
+        if (month == widget.shortMonth) incometaxController.text = '0';
+      }
 
       // Total Deductions: Automatically calculated as sum of all 17 deduction components
-      var dedControllers = [
-        incometaxController, gisController, gpfController, npsController, epfController, esiController,
-        slfController, societyController, recoveryController, wfController, medController, waterController,
-        otherController, ddext1Controller, ddext2Controller, ddext3Controller, ddext4Controller,
-      ];
-      double dedTotal = dedControllers.map((controller) => double.tryParse(controller.text) ?? 0).reduce((sum, value) => sum + value);
-      monthData['totalded'] = totaldedController.text = dedTotal.round().toString();
+      double dedTotal = 0;
+      dedControllers.keys.forEach((key) {
+        double val = double.tryParse(monthData[key]?.toString() ?? '0') ?? 0;
+        dedTotal += val;
+      });
+      int totalDedVal = dedTotal.round();
+      monthData['totalded'] = totalDedVal.toString();
+      if (month == widget.shortMonth) {
+        totaldedController.text = totalDedVal.toString();
+      }
 
       // Net Salary: Automatically calculated as Gross Salary - Total Deductions
-      monthData['netsalary'] = netsalaryController.text = ((int.tryParse(grossController.text) ?? 0) - (int.tryParse(totaldedController.text) ?? 0)).toString();
+      int netVal = grossVal - totalDedVal;
+      monthData['netsalary'] = netVal.toString();
+      if (month == widget.shortMonth) {
+        netsalaryController.text = netVal.toString();
+      }
 
       if (activeOverrides.isNotEmpty) {
         monthData['manual_overrides'] = activeOverrides.join(',');
