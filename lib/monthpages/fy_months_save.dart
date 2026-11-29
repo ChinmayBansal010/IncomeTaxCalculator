@@ -413,28 +413,14 @@ class _FyMonthsSavePageState extends State<FyMonthsSavePage> {
 
     DatabaseReference monthRef = _dbRef.child(sharedData.userPlace).child('monthdata');
 
-    Map<String, dynamic> monthData = {};
+    Map<String, dynamic> previousMonthData = {};
 
     for (String m in monthKeys) {
       if (allExistingMonthData.containsKey(m) && allExistingMonthData[m]!.containsKey(bioId)) {
-        monthData = Map<String, dynamic>.from(allExistingMonthData[m]![bioId]!);
+        previousMonthData = Map<String, dynamic>.from(allExistingMonthData[m]![bioId]!);
         break;
       }
     }
-
-    monthData['biometricid'] = bioId;
-    monthData['name'] = empMainDetails['name']?.toString() ?? monthData['name']?.toString() ?? '';
-    monthData['designation'] = empMainDetails['designation']?.toString() ?? monthData['designation']?.toString() ?? '';
-
-    monthData['dap'] ??= empMainDetails['dap']?.toString() ?? '1';
-    monthData['hrap'] ??= empMainDetails['hrap']?.toString() ?? '1';
-    monthData['tap'] ??= empMainDetails['tap']?.toString() ?? '1';
-    monthData['npap'] ??= empMainDetails['npap']?.toString() ?? '0';
-
-    monthData['gpfchk'] ??= (empMainDetails['gpfchk'] == true || empMainDetails['gpfchk']?.toString() == '1' || empMainDetails['gpfchk']?.toString() == 'true') ? '1' : '0';
-    monthData['npschk'] ??= (empMainDetails['npschk'] == true || empMainDetails['npschk']?.toString() == '1' || empMainDetails['npschk']?.toString() == 'true') ? '1' : '0';
-    monthData['epfchk'] ??= (empMainDetails['epfchk'] == true || empMainDetails['epfchk']?.toString() == '1' || empMainDetails['epfchk']?.toString() == 'true') ? '1' : '0';
-    monthData['esichk'] ??= (empMainDetails['esichk'] == true || empMainDetails['esichk']?.toString() == '1' || empMainDetails['esichk']?.toString() == 'true') ? '1' : '0';
 
     String mIncrement = empMainDetails['mincrement']?.toString() ?? '';
     String dRetierment = empMainDetails['dort']?.toString() ?? '';
@@ -459,18 +445,35 @@ class _FyMonthsSavePageState extends State<FyMonthsSavePage> {
     if (targetIndex == -1) targetIndex = 0;
 
     int currentBp = int.tryParse(empMainDetails['bp']?.toString() ?? '0') ??
-        int.tryParse(monthData['bp']?.toString() ?? '0') ?? 0;
+        int.tryParse(previousMonthData['bp']?.toString() ?? '0') ?? 0;
 
     for (int i = targetIndex; i < monthKeys.length; i++) {
       final currentMonth = monthKeys[i];
 
-      if (allExistingMonthData.containsKey(currentMonth) && allExistingMonthData[currentMonth]!.containsKey(bioId)) {
-        allExistingMonthData[currentMonth]![bioId]!.forEach((k, v) {
-          if (v != null && v.toString().isNotEmpty && v.toString() != '0') {
-            monthData[k] = v.toString();
-          }
-        });
+      Map<String, dynamic> monthDataForCurrent = {};
+
+      if (allExistingMonthData.containsKey(currentMonth) &&
+          allExistingMonthData[currentMonth]!.containsKey(bioId)) {
+        // Use currentMonth's OWN existing month data from Firebase
+        monthDataForCurrent = Map<String, dynamic>.from(allExistingMonthData[currentMonth]![bioId]!);
+      } else {
+        // Carry forward from previous month's data if currentMonth has no saved data
+        monthDataForCurrent = Map<String, dynamic>.from(previousMonthData);
       }
+
+      monthDataForCurrent['biometricid'] = bioId;
+      monthDataForCurrent['name'] = empMainDetails['name']?.toString() ?? monthDataForCurrent['name']?.toString() ?? '';
+      monthDataForCurrent['designation'] = empMainDetails['designation']?.toString() ?? monthDataForCurrent['designation']?.toString() ?? '';
+
+      monthDataForCurrent['dap'] ??= empMainDetails['dap']?.toString() ?? '1';
+      monthDataForCurrent['hrap'] ??= empMainDetails['hrap']?.toString() ?? '1';
+      monthDataForCurrent['tap'] ??= empMainDetails['tap']?.toString() ?? '1';
+      monthDataForCurrent['npap'] ??= empMainDetails['npap']?.toString() ?? '0';
+
+      monthDataForCurrent['gpfchk'] ??= (empMainDetails['gpfchk'] == true || empMainDetails['gpfchk']?.toString() == '1' || empMainDetails['gpfchk']?.toString() == 'true') ? '1' : '0';
+      monthDataForCurrent['npschk'] ??= (empMainDetails['npschk'] == true || empMainDetails['npschk']?.toString() == '1' || empMainDetails['npschk']?.toString() == 'true') ? '1' : '0';
+      monthDataForCurrent['epfchk'] ??= (empMainDetails['epfchk'] == true || empMainDetails['epfchk']?.toString() == '1' || empMainDetails['epfchk']?.toString() == 'true') ? '1' : '0';
+      monthDataForCurrent['esichk'] ??= (empMainDetails['esichk'] == true || empMainDetails['esichk']?.toString() == '1' || empMainDetails['esichk']?.toString() == 'true') ? '1' : '0';
 
       bool shouldClear = false;
       if (retirementDate != null && fyStartDate != null) {
@@ -479,13 +482,14 @@ class _FyMonthsSavePageState extends State<FyMonthsSavePage> {
       }
 
       if (shouldClear) {
-        Map<String, dynamic> retiredData = Map<String, dynamic>.from(monthData);
+        Map<String, dynamic> retiredData = Map<String, dynamic>.from(monthDataForCurrent);
         retiredData.forEach((key, value) {
           if (key != 'biometricid' && key != 'name' && key != 'designation') {
             retiredData[key] = "0";
           }
         });
         await monthRef.child(currentMonth).child(bioId).update(retiredData);
+        previousMonthData = Map<String, dynamic>.from(retiredData);
       } else {
         updatedMonths.add(currentMonth);
 
@@ -506,15 +510,15 @@ class _FyMonthsSavePageState extends State<FyMonthsSavePage> {
           int incAmountInt = ((incrementAmount + 50) ~/ 100) * 100;
           currentBp = prevBp + incAmountInt;
           if (currentBp > 218200) currentBp = 218200;
-          monthData['bp'] = currentBp.toString();
+          monthDataForCurrent['bp'] = currentBp.toString();
         } else if (i > targetIndex) {
-          monthData['bp'] = currentBp.toString();
+          monthDataForCurrent['bp'] = currentBp.toString();
         } else {
-          currentBp = int.tryParse(monthData['bp']?.toString() ?? '0') ?? currentBp;
+          currentBp = int.tryParse(monthDataForCurrent['bp']?.toString() ?? '0') ?? currentBp;
         }
 
         Map<String, String> calculatedData = _computeMonthData(
-          monthData: monthData,
+          monthData: monthDataForCurrent,
           currentMonth: currentMonth,
           percentageData: percentageData,
         );
@@ -524,10 +528,14 @@ class _FyMonthsSavePageState extends State<FyMonthsSavePage> {
         }
 
         calculatedData.forEach((k, v) {
-          monthData[k] = v;
+          monthDataForCurrent[k] = v;
         });
 
+        allExistingMonthData[currentMonth] ??= {};
+        allExistingMonthData[currentMonth]![bioId] = Map<String, dynamic>.from(monthDataForCurrent);
+
         await monthRef.child(currentMonth).child(bioId).update(calculatedData);
+        previousMonthData = Map<String, dynamic>.from(monthDataForCurrent);
       }
     }
 
