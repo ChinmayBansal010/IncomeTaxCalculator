@@ -12,7 +12,7 @@ import 'package:universal_html/html.dart' as uh show AnchorElement;
 import 'package:intl/intl.dart';
 import 'dart:convert';
 
-enum ExportAllMode { defaultId, pan, name }
+enum ExportAllMode { defaultId, pan, name, runOnly }
 
 Future<void> recalculateTaxDataForEmployee(String biometricId) async {
   if (biometricId.trim().isEmpty) return;
@@ -1032,6 +1032,16 @@ class _ItaxPageState extends State<ItaxPage>
                   Icon(Icons.person_outline_rounded, color: Color(0xFF7C3AED), size: 18),
                   SizedBox(width: 10),
                   Text("Export All (NAME)", style: TextStyle(fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+            const PopupMenuItem(
+              value: ExportAllMode.runOnly,
+              child: Row(
+                children: [
+                  Icon(Icons.play_circle_outline_rounded, color: Color(0xFFD97706), size: 18),
+                  SizedBox(width: 10),
+                  Text("Run Only", style: TextStyle(fontWeight: FontWeight.w600)),
                 ],
               ),
             ),
@@ -8428,6 +8438,11 @@ class _ItaxPageState extends State<ItaxPage>
   }
 
   Future<void> exportAll([ExportAllMode mode = ExportAllMode.defaultId]) async {
+    if (toLoad) return;
+    setState(() {
+      toLoad = true;
+    });
+
     try {
       var sortedEntries = biometricData.entries.toList()
         ..sort((a, b) => int.parse(a.key).compareTo(int.parse(b.key)));
@@ -8440,12 +8455,39 @@ class _ItaxPageState extends State<ItaxPage>
           ? biometricIds.indexOf(inputId)
           : 0;
 
+      bool download = (mode != ExportAllMode.runOnly);
+
       for (int i = startIndex; i < biometricIds.length; i++) {
         await createExcel(
           biometricId: biometricIds[i],
           exportMode: mode,
           isExportAll: true,
+          downloadFile: download,
         );
+      }
+
+      if (mounted) {
+        if (mode == ExportAllMode.runOnly) {
+          showDialog(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: const Row(
+                children: [
+                  Icon(Icons.check_circle_rounded, color: Color(0xFF059669), size: 24),
+                  SizedBox(width: 8),
+                  Text("Success"),
+                ],
+              ),
+              content: const Text("Export All Process Completed Successfully!"),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text("OK"),
+                ),
+              ],
+            ),
+          );
+        }
       }
     } catch (error) {
       if (mounted) {
@@ -8462,6 +8504,12 @@ class _ItaxPageState extends State<ItaxPage>
             ],
           ),
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          toLoad = false;
+        });
       }
     }
   }
