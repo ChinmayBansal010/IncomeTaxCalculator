@@ -1374,7 +1374,7 @@ class _ItaxPageState extends State<ItaxPage>
     final xls.Style speciallastrowStyle =
         workbook.styles.add('speciallastrowStyle');
     speciallastrowStyle.fontName = 'Calibri';
-    speciallastrowStyle.fontSize = 13;
+    speciallastrowStyle.fontSize = 12;
     speciallastrowStyle.bold = true;
     speciallastrowStyle.fontColor = '#000000';
     speciallastrowStyle.backColor = '#B9ECE0';
@@ -1669,6 +1669,8 @@ class _ItaxPageState extends State<ItaxPage>
         "TUTION",
         "BONUS",
         "PREVIOUS EMPLOYER INCOME",
+        "LTC",
+        "LEAVE ENCASHMENT",
         "QTR - 4 TOTAL"
       ];
 
@@ -1682,9 +1684,9 @@ class _ItaxPageState extends State<ItaxPage>
         }
       }
 
-      sheet.getRangeByName("A34").setValue("GROSS TOTAL");
-      sheet.getRangeByName("A34").cellStyle = formlastrowStyle!;
-      sheet.getRangeByName("A34").rowHeight = 30.60;
+      sheet.getRangeByName("A36").setValue("GROSS TOTAL");
+      sheet.getRangeByName("A36").cellStyle = formlastrowStyle!;
+      sheet.getRangeByName("A36").rowHeight = 30.60;
 
       // =============================== mar ===============================
       int varBpmar = int.tryParse(marData['bp']?.toString() ?? '0') ?? 0;
@@ -4205,7 +4207,14 @@ class _ItaxPageState extends State<ItaxPage>
       int varNetsalaryprev = varPrevinc - varPrevtax;
 
       int varLtc = int.tryParse(arrearData['ltc']?.toString() ?? '0') ?? 0;
+      int varSalaryltc = varLtc;
+      int varTotaldedltc = 0;
+      int varNetsalaryltc = varSalaryltc - varTotaldedltc;
+
       int varLeaveEncashment = int.tryParse(arrearData['leave_encashment']?.toString() ?? '0') ?? 0;
+      int varSalaryleaveencashment = varLeaveEncashment;
+      int varTotaldedleaveencashment = 0;
+      int varNetsalaryleaveencashment = varSalaryleaveencashment - varTotaldedleaveencashment;
 
 
       // =============================== qtr4 ===============================
@@ -4439,7 +4448,9 @@ class _ItaxPageState extends State<ItaxPage>
         varTotaldedarrearqtr4,
         varTotaldedtution,
         varTotaldedbonus,
-        varTotaldedprev
+        varTotaldedprev,
+        varTotaldedltc,
+        varTotaldedleaveencashment
       ].fold(0, (sum, value) => sum + value);
       int varNetsalaryqtr4 = [
         varNetsalarydec,
@@ -4448,7 +4459,9 @@ class _ItaxPageState extends State<ItaxPage>
         varNetsalaryarrearqtr4,
         varNetsalarytution,
         varNetsalarybonus,
-        varNetsalaryprev
+        varNetsalaryprev,
+        varNetsalaryltc,
+        varNetsalaryleaveencashment
       ].fold(0, (sum, value) => sum + value);
 
       // ============================================= gross total ==========================================
@@ -4745,6 +4758,55 @@ class _ItaxPageState extends State<ItaxPage>
       ];
       int end = 0;
 
+      void writeSummaryRows({
+        required String col,
+        required dynamic tutionVal,
+        required dynamic bonusVal,
+        required dynamic prevIncVal,
+        required dynamic ltcVal,
+        required dynamic leaveEncashmentVal,
+        required dynamic qtr4Total,
+        required dynamic grossTotal,
+        required xls.Style textStyle,
+        required xls.Style qtrStyle,
+        required xls.Style grossStyle,
+      }) {
+        sheet.getRangeByName("${col}30").setValue(tutionVal);
+        sheet.getRangeByName("${col}31").setValue(bonusVal);
+        sheet.getRangeByName("${col}32").setValue(prevIncVal);
+        sheet.getRangeByName("${col}33").setValue(ltcVal);
+        sheet.getRangeByName("${col}34").setValue(leaveEncashmentVal);
+        sheet.getRangeByName("${col}35").setValue(qtr4Total);
+        sheet.getRangeByName("${col}36").setValue(grossTotal);
+
+        sheet.getRangeByName("${col}11:${col}14").cellStyle = textStyle;
+        sheet.getRangeByName("${col}16:${col}19").cellStyle = textStyle;
+        sheet.getRangeByName("${col}21:${col}24").cellStyle = textStyle;
+        sheet.getRangeByName("${col}26:${col}34").cellStyle = textStyle;
+
+        for (String qtrRow in ['15', '20', '25', '35']) {
+          sheet.getRangeByName("$col$qtrRow").cellStyle = qtrStyle;
+        }
+        sheet.getRangeByName("${col}36").cellStyle = grossStyle;
+      }
+
+      void writeStandardSummaryRows(String col, dynamic qtr4Total, dynamic grossTotal, {xls.Style? textStyle, xls.Style? qtrStyle, xls.Style? grossStyle}) {
+        writeSummaryRows(
+          col: col,
+          tutionVal: '0',
+          bonusVal: '0',
+          prevIncVal: '0',
+          ltcVal: '0',
+          leaveEncashmentVal: '0',
+          qtr4Total: qtr4Total,
+          grossTotal: grossTotal,
+          textStyle: textStyle ?? commontextStyle,
+          qtrStyle: qtrStyle ?? totalrowStyle!,
+          grossStyle: grossStyle ?? formlastrowStyle,
+        );
+      }
+
+
       if (varBpgross > 0) {
         end = end % columns.length;
 
@@ -4770,27 +4832,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varBpjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varBpfeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varBparrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varBpqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varBpgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varBpqtr4, varBpgross);
 
         end += 1;
       }
@@ -4818,27 +4861,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varDajan);
         sheet.getRangeByName("${columns[end]}28").setValue(varDafeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varDaarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varDaqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varDagross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varDaqtr4, varDagross);
 
         end += 1;
       }
@@ -4866,27 +4890,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varHrajan);
         sheet.getRangeByName("${columns[end]}28").setValue(varHrafeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varHraarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varHraqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varHragross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varHraqtr4, varHragross);
 
         end += 1;
       }
@@ -4914,27 +4919,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varNpajan);
         sheet.getRangeByName("${columns[end]}28").setValue(varNpafeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varNpaarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varNpaqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varNpagross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varNpaqtr4, varNpagross);
 
         end += 1;
       }
@@ -4962,27 +4948,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varSplpayjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varSplpayfeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varSplpayarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varSplpayqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varSplpaygross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varSplpayqtr4, varSplpaygross);
 
         end += 1;
       }
@@ -5010,27 +4977,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varConvjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varConvfeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varConvarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varConvqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varConvgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varConvqtr4, varConvgross);
 
         end += 1;
       }
@@ -5058,27 +5006,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varPgjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varPgfeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varPgarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varPgqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varPggross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varPgqtr4, varPggross);
 
         end += 1;
       }
@@ -5106,27 +5035,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varAnnualjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varAnnualfeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varAnnualarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varAnnualqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varAnnualgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varAnnualqtr4, varAnnualgross);
 
         end += 1;
       }
@@ -5158,27 +5068,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}28").setValue(varUniformfeb);
         sheet.getRangeByName("${columns[end]}29")
             .setValue(varUniformarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varUniformqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varUniformgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varDaqtr4, varDagross);
 
         end += 1;
       }
@@ -5211,27 +5102,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}28").setValue(varNursingfeb);
         sheet.getRangeByName("${columns[end]}29")
             .setValue(varNursingarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varNursingqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varNursinggross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varNursingqtr4, varNursinggross);
 
         end += 1;
       }
@@ -5259,28 +5131,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varTajan);
         sheet.getRangeByName("${columns[end]}28").setValue(varTafeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varTaarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varTaqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varTagross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
-
+        writeStandardSummaryRows(columns[end], varTaqtr4, varTagross);
         end += 1;
       }
 
@@ -5307,27 +5159,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varDaontajan);
         sheet.getRangeByName("${columns[end]}28").setValue(varDaontafeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varDaontaarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varDaontaqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varDaontagross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varDaontaqtr4, varDaontagross);
 
         end += 1;
       }
@@ -5360,27 +5193,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}28").setValue(varMedicalfeb);
         sheet.getRangeByName("${columns[end]}29")
             .setValue(varMedicalarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varMedicalqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varMedicalgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varMedicalqtr4, varMedicalgross);
 
         end += 1;
       }
@@ -5408,27 +5222,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varDirtjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varDirtfeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varDirtarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varDirtqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varDirtgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varDirtqtr4, varDirtgross);
 
         end += 1;
       }
@@ -5460,27 +5255,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}28").setValue(varWashingfeb);
         sheet.getRangeByName("${columns[end]}29")
             .setValue(varWashingarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varWashingqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varWashinggross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varWashingqtr4, varWashinggross);
 
         end += 1;
       }
@@ -5508,27 +5284,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varTbjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varTbfeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varTbarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varTbqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varTbgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varTbqtr4, varTbgross);
 
         end += 1;
       }
@@ -5556,27 +5313,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varNightjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varNightfeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varNightarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varNightqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varNightgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varNightqtr4, varNightgross);
 
         end += 1;
       }
@@ -5604,27 +5342,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varDrivejan);
         sheet.getRangeByName("${columns[end]}28").setValue(varDrivefeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varDrivearrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varDriveqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varDrivegross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varDriveqtr4, varDrivegross);
 
         end += 1;
       }
@@ -5652,27 +5371,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varCyclejan);
         sheet.getRangeByName("${columns[end]}28").setValue(varCyclefeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varCyclearrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varCycleqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varCyclegross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varCycleqtr4, varCyclegross);
 
         end += 1;
       }
@@ -5700,27 +5400,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varPcajan);
         sheet.getRangeByName("${columns[end]}28").setValue(varPcafeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varPcaarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varPcaqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varPcagross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varPcaqtr4, varPcagross);
 
         end += 1;
       }
@@ -5748,27 +5429,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varOtjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varOtfeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varOtarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varOtqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varOtgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varOtqtr4, varOtgross);
 
         end += 1;
       }
@@ -5796,27 +5458,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varDaext1jan);
         sheet.getRangeByName("${columns[end]}28").setValue(varDaext1feb);
         sheet.getRangeByName("${columns[end]}29").setValue(varDaext1arrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue('0');
-        sheet.getRangeByName("${columns[end]}33").setValue(varDaext1qtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varDaext1gross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varDaext1qtr4, varDaext1gross);
 
         end += 1;
       }
@@ -5850,37 +5493,13 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}28").setValue(varNpsempfeb);
         sheet.getRangeByName("${columns[end]}29")
             .setValue(varNpsemparrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue('0');
-        sheet.getRangeByName("${columns[end]}33").setValue(varNpsempqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varNpsempgross);
 
-        sheet
-            .getRangeByName("${columns[end]}11:${columns[end]}14")
-            .cellStyle = commontextStyle;
-        sheet
-            .getRangeByName("${columns[end]}16:${columns[end]}19")
-            .cellStyle = commontextStyle;
-        sheet
-            .getRangeByName("${columns[end]}21:${columns[end]}24")
-            .cellStyle = commontextStyle;
-        sheet
-            .getRangeByName("${columns[end]}26:${columns[end]}32")
-            .cellStyle = commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle =
-            formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varNpsqtr4, varNpsgross);
 
         end += 1;
       }
 
-      if ((varOthergross + varTution + varBonus + varPrevinc) > 0) {
+      if ((varOthergross + varTution + varBonus + varPrevinc + varLtc + varLeaveEncashment) > 0) {
         sheet.getRangeByName("${columns[end]}10").setValue("OTHER");
         sheet.getRangeByName("${columns[end]}10").cellStyle = tableheadingStyle;
 
@@ -5903,27 +5522,20 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varOtherjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varOtherfeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varOtherarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue(varTution);
-        sheet.getRangeByName("${columns[end]}31").setValue(varBonus);
-        sheet.getRangeByName("${columns[end]}32").setValue(varPrevinc);
-        sheet.getRangeByName("${columns[end]}33").setValue(varOtherqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varOthergross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeSummaryRows(
+          col: columns[end],
+          tutionVal: varTution,
+          bonusVal: varBonus,
+          prevIncVal: varPrevinc,
+          ltcVal: varLtc,
+          leaveEncashmentVal: varLeaveEncashment,
+          qtr4Total: varOtherqtr4,
+          grossTotal: varOthergross,
+          textStyle: commontextStyle,
+          qtrStyle: totalrowStyle!,
+          grossStyle: formlastrowStyle,
+        );
 
         end += 1;
       }
@@ -5952,28 +5564,20 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varSalaryjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varSalaryfeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varSalaryarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue(varSalarytution);
-        sheet.getRangeByName("${columns[end]}31").setValue(varSalarybonus);
-        sheet.getRangeByName("${columns[end]}32").setValue(varPrevinc);
-        sheet.getRangeByName("${columns[end]}33").setValue(varSalaryqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varSalarygross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            specialcolStyle!;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            specialcolStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            specialcolStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            specialcolStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              specialtotalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle =
-            speciallastrowStyle!;
+        writeSummaryRows(
+          col: columns[end],
+          tutionVal: varSalarytution,
+          bonusVal: varSalarybonus,
+          prevIncVal: varPrevinc,
+          ltcVal: varSalaryltc,
+          leaveEncashmentVal: varSalaryleaveencashment,
+          qtr4Total: varSalaryqtr4,
+          grossTotal: varSalarygross,
+          textStyle: specialcolStyle!,
+          qtrStyle: specialtotalrowStyle!,
+          grossStyle: speciallastrowStyle!,
+        );
 
         end += 1;
       }
@@ -6033,27 +5637,20 @@ class _ItaxPageState extends State<ItaxPage>
         sheet
             .getRangeByName("${columns[end]}29")
             .setValue(varIncometaxarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue(varPrevtax);
-        sheet.getRangeByName("${columns[end]}33").setValue(varIncometaxqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varIncometaxgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeSummaryRows(
+          col: columns[end],
+          tutionVal: '0',
+          bonusVal: '0',
+          prevIncVal: varPrevtax,
+          ltcVal: '0',
+          leaveEncashmentVal: '0',
+          qtr4Total: varIncometaxqtr4,
+          grossTotal: varIncometaxgross,
+          textStyle: commontextStyle,
+          qtrStyle: totalrowStyle!,
+          grossStyle: formlastrowStyle,
+        );
 
         end += 1;
       }
@@ -6081,28 +5678,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varGisjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varGisfeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varGisarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varGisqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varGisgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
-
+        writeStandardSummaryRows(columns[end], varGisqtr4, varGisgross);
         end += 1;
       }
 
@@ -6129,27 +5706,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varGpfjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varGpffeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varGpfarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varGpfqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varGpfgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varGpfqtr4, varGpfgross);
 
         end += 1;
       }
@@ -6177,27 +5735,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varNpsjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varNpsfeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varNpsarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varNpsqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varNpsgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varNpsqtr4, varNpsgross);
 
         end += 1;
       }
@@ -6225,27 +5764,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varSlfjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varSlffeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varSlfarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varSlfqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varSlfgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varSlfqtr4, varSlfgross);
 
         end += 1;
       }
@@ -6277,27 +5797,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}28").setValue(varSocietyfeb);
         sheet.getRangeByName("${columns[end]}29")
             .setValue(varSocietyarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varSocietyqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varSocietygross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varSocietyqtr4, varSocietygross);
 
         end += 1;
       }
@@ -6329,27 +5830,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}28").setValue(varRecoveryfeb);
         sheet.getRangeByName("${columns[end]}29")
             .setValue(varRecoveryarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varRecoveryqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varRecoverygross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varRecoveryqtr4, varRecoverygross);
 
         end += 1;
       }
@@ -6377,27 +5859,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varWfjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varWffeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varWfarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varWfqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varWfgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varWfqtr4, varWfgross);
 
         end += 1;
       }
@@ -6425,27 +5888,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varEpfjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varEpffeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varEpfarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varEpfqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varEpfgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varEpfqtr4, varEpfgross);
 
         end += 1;
       }
@@ -6473,27 +5917,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varEsijan);
         sheet.getRangeByName("${columns[end]}28").setValue(varEsifeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varEsiarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varEsiqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varEsigross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varEsiqtr4, varEsigross);
 
         end += 1;
       }
@@ -6521,27 +5946,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varMedjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varMedfeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varMedarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varMedqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varMedgross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varMedqtr4, varMedgross);
 
         end += 1;
       }
@@ -6569,27 +5975,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varWaterjan);
         sheet.getRangeByName("${columns[end]}28").setValue(varWaterfeb);
         sheet.getRangeByName("${columns[end]}29").setValue(varWaterarrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue("0");
-        sheet.getRangeByName("${columns[end]}33").setValue(varWaterqtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varWatergross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varWaterqtr4, varWatergross);
 
         end += 1;
       }
@@ -6617,27 +6004,8 @@ class _ItaxPageState extends State<ItaxPage>
         sheet.getRangeByName("${columns[end]}27").setValue(varOther2jan);
         sheet.getRangeByName("${columns[end]}28").setValue(varOther2feb);
         sheet.getRangeByName("${columns[end]}29").setValue(varOther2arrearqtr4);
-        sheet.getRangeByName("${columns[end]}30").setValue('0');
-        sheet.getRangeByName("${columns[end]}31").setValue('0');
-        sheet.getRangeByName("${columns[end]}32").setValue('0');
-        sheet.getRangeByName("${columns[end]}33").setValue(varOther2qtr4);
-        sheet.getRangeByName("${columns[end]}34").setValue(varOther2gross);
 
-        sheet.getRangeByName("${columns[end]}11:${columns[end]}14").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}16:${columns[end]}19").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}21:${columns[end]}24").cellStyle =
-            commontextStyle;
-        sheet.getRangeByName("${columns[end]}26:${columns[end]}32").cellStyle =
-            commontextStyle;
-
-        List<String> qtrcolumns = ['15', '20', '25', '33'];
-        for (String cols in qtrcolumns) {
-          sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-              totalrowStyle!;
-        }
-        sheet.getRangeByName("${columns[end]}34").cellStyle = formlastrowStyle;
+        writeStandardSummaryRows(columns[end], varOther2qtr4, varOther2gross);
 
         end += 1;
       }
@@ -6667,29 +6035,21 @@ class _ItaxPageState extends State<ItaxPage>
           sheet.getRangeByName("${columns[end]}27").setValue(varTotaldedjan);
           sheet.getRangeByName("${columns[end]}28").setValue(varTotaldedfeb);
           sheet.getRangeByName("${columns[end]}29").setValue(varTotaldedarrearqtr4);
-          sheet.getRangeByName("${columns[end]}30").setValue(varTotaldedtution);
-          sheet.getRangeByName("${columns[end]}31").setValue(varTotaldedbonus);
-          sheet.getRangeByName("${columns[end]}32").setValue(varTotaldedprev);
-          sheet.getRangeByName("${columns[end]}33").setValue(varTotaldedqtr4);
-          sheet.getRangeByName("${columns[end]}34").setValue(varTotaldedgross);
 
-          sheet.getRangeByName("${columns[end]}11:${columns[end]}14")
-              .cellStyle = commontextStyle;
-          sheet.getRangeByName("${columns[end]}16:${columns[end]}19")
-              .cellStyle = commontextStyle;
-          sheet.getRangeByName("${columns[end]}21:${columns[end]}24")
-              .cellStyle = commontextStyle;
-          sheet.getRangeByName("${columns[end]}26:${columns[end]}32")
-              .cellStyle = commontextStyle;
-
-          List<String> qtrcolumns = ['15', '20', '25', '33'];
-          for (String cols in qtrcolumns) {
-            sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-                totalrowStyle!;
-          }
-          sheet.getRangeByName("${columns[end]}34").cellStyle =
-              formlastrowStyle;
-          sheet.getRangeByName("${columns[end]}34").columnWidth = 11;
+          writeSummaryRows(
+            col: columns[end],
+            tutionVal: varTotaldedtution,
+            bonusVal: varTotaldedbonus,
+            prevIncVal: varTotaldedprev,
+            ltcVal: varTotaldedltc,
+            leaveEncashmentVal: varTotaldedleaveencashment,
+            qtr4Total: varTotaldedqtr4,
+            grossTotal: varTotaldedgross,
+            textStyle: commontextStyle,
+            qtrStyle: totalrowStyle!,
+            grossStyle: formlastrowStyle,
+          );
+          sheet.getRangeByName("${columns[end]}36").columnWidth = 11;
 
           end += 1;
         }
@@ -6718,29 +6078,20 @@ class _ItaxPageState extends State<ItaxPage>
           sheet.getRangeByName("${columns[end]}27").setValue(varNetsalaryjan);
           sheet.getRangeByName("${columns[end]}28").setValue(varNetsalaryfeb);
           sheet.getRangeByName("${columns[end]}29").setValue(varNetsalaryarrearqtr4);
-          sheet.getRangeByName("${columns[end]}30").setValue(varNetsalarytution);
-          sheet.getRangeByName("${columns[end]}31").setValue(varNetsalarybonus);
-          sheet.getRangeByName("${columns[end]}32").setValue(varNetsalaryprev);
-          sheet.getRangeByName("${columns[end]}33").setValue(varNetsalaryqtr4);
-          sheet.getRangeByName("${columns[end]}34").setValue(varNetsalarygross);
 
-          sheet.getRangeByName("${columns[end]}11:${columns[end]}14")
-              .cellStyle = commontextStyle;
-          sheet.getRangeByName("${columns[end]}16:${columns[end]}19")
-              .cellStyle = commontextStyle;
-          sheet.getRangeByName("${columns[end]}21:${columns[end]}24")
-              .cellStyle = commontextStyle;
-          sheet.getRangeByName("${columns[end]}26:${columns[end]}32")
-              .cellStyle = commontextStyle;
-
-          List<String> qtrcolumns = ['15', '20', '25', '33'];
-          for (String cols in qtrcolumns) {
-            sheet.getRangeByName("${columns[end]}$cols").cellStyle =
-                totalrowStyle!;
-          }
-          sheet.getRangeByName("${columns[end]}34").cellStyle =
-              formlastrowStyle;
-          sheet.getRangeByName("${columns[end]}34").columnWidth = 11;
+          writeSummaryRows(
+            col: columns[end],
+            tutionVal: varNetsalarytution,
+            bonusVal: varNetsalarybonus,
+            prevIncVal: varNetsalaryprev,
+            ltcVal: varNetsalaryltc,
+            leaveEncashmentVal: varNetsalaryleaveencashment,
+            qtr4Total: varNetsalaryqtr4,
+            grossTotal: varNetsalarygross,
+            textStyle: commontextStyle,
+            qtrStyle: totalrowStyle!,
+            grossStyle: formlastrowStyle,
+          );
 
           end += 1;
         }
@@ -6777,19 +6128,19 @@ class _ItaxPageState extends State<ItaxPage>
       }
 
       if (!isECR) {
-        sheet.getRangeByName('A36:C36').merge();
-        sheet.getRangeByName('A36:C36').cellStyle = commontextStyleBold;
-        sheet.getRangeByName('A36:C36').cellStyle.borders.all.lineStyle =
+        sheet.getRangeByName('A38:C38').merge();
+        sheet.getRangeByName('A38:C38').cellStyle = commontextStyleBold;
+        sheet.getRangeByName('A38:C38').cellStyle.borders.all.lineStyle =
             xls.LineStyle.none;
         sheet
-            .getRangeByName('A36')
+            .getRangeByName('A38')
             .setValue('I have Opted NEW / OLD TAX REGIME');
 
-        sheet.getRangeByName('A40:B40').merge();
-        sheet.getRangeByName('A40:B40').cellStyle = commontextStyleBold;
-        sheet.getRangeByName('A40:B40').cellStyle.borders.all.lineStyle =
+        sheet.getRangeByName('A41:B41').merge();
+        sheet.getRangeByName('A41:B41').cellStyle = commontextStyleBold;
+        sheet.getRangeByName('A41:B41').cellStyle.borders.all.lineStyle =
             xls.LineStyle.none;
-        sheet.getRangeByName('A40').setValue('Signature of Employee');
+        sheet.getRangeByName('A41').setValue('Signature of Employee');
       }
     } catch (error) {
       if (mounted) {
@@ -6972,7 +6323,9 @@ class _ItaxPageState extends State<ItaxPage>
           int.tryParse(itfData['tnpa']?.toString() ?? '0') ?? 0);
       sheet
           .getRangeByName("D7")
-          .setValue(int.tryParse(itfData['tother']?.toString() ?? '0') ?? 0);
+          .setValue((int.tryParse(itfData['tother']?.toString() ?? '0') ?? 0) -
+          (int.tryParse(arrearData['ltc']?.toString() ?? '0') ?? 0 ) -
+          (int.tryParse(arrearData['leave_encashment']?.toString() ?? '0') ?? 0));
 
 
       sheet
