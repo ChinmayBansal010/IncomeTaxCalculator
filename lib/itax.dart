@@ -4204,6 +4204,9 @@ class _ItaxPageState extends State<ItaxPage>
       int varTotaldedprev = varPrevtax;
       int varNetsalaryprev = varPrevinc - varPrevtax;
 
+      int varLtc = int.tryParse(arrearData['ltc']?.toString() ?? '0') ?? 0;
+      int varLeaveEncashment = int.tryParse(arrearData['leave_encashment']?.toString() ?? '0') ?? 0;
+
 
       // =============================== qtr4 ===============================
       int varBpqtr4 = [varBpdec, varBpjan, varBpfeb, varBparrearqtr4]
@@ -4301,7 +4304,9 @@ class _ItaxPageState extends State<ItaxPage>
         varOtherarrearqtr4,
         varTution,
         varBonus,
-        varPrevinc
+        varPrevinc,
+        varLtc,
+        varLeaveEncashment
       ].fold(0, (sum, value) => sum + value);
       int varDaext1qtr4 = [
         varDaext1dec,
@@ -6968,6 +6973,9 @@ class _ItaxPageState extends State<ItaxPage>
       sheet
           .getRangeByName("D7")
           .setValue(int.tryParse(itfData['tother']?.toString() ?? '0') ?? 0);
+      int varLtc = int.tryParse(arrearData['ltc']?.toString() ?? '0') ?? 0;
+      int varLeaveEncashment = int.tryParse(arrearData['leave_encashment']?.toString() ?? '0') ?? 0;
+
       sheet
           .getRangeByName("D8")
           .setValue((int.tryParse(itfData['tpca']?.toString() ?? '0') ?? 0) +
@@ -6985,7 +6993,9 @@ class _ItaxPageState extends State<ItaxPage>
           (int.tryParse(itfData['tdaext1']?.toString() ?? '0') ?? 0) +
           (int.tryParse(itfData['tdaext2']?.toString() ?? '0') ?? 0) +
           (int.tryParse(itfData['tdaext3']?.toString() ?? '0') ?? 0) +
-          (int.tryParse(itfData['tdaext4']?.toString() ?? '0') ?? 0));
+          (int.tryParse(itfData['tdaext4']?.toString() ?? '0') ?? 0) +
+          varLtc +
+          varLeaveEncashment);
       sheet.getRangeByName("D9").setValue(
           (int.tryParse(itfData['tta']?.toString() ?? '0') ?? 0) +
               (int.tryParse(itfData['tdaonta']?.toString() ?? '0') ?? 0));
@@ -7131,12 +7141,14 @@ class _ItaxPageState extends State<ItaxPage>
       sheet.getRangeByName("D51").setValue(
           (int.tryParse(itfData['tconv']?.toString() ?? '0') ?? 0)  +
               (int.tryParse(itfData['tuniform']?.toString() ?? '0') ?? 0) +
-              (int.tryParse(itfData['tdrive']?.toString() ?? '0') ?? 0));
+              (int.tryParse(itfData['tdrive']?.toString() ?? '0') ?? 0) +
+              varLtc +
+              varLeaveEncashment);
       sheet
           .getRangeByName("D52")
           .setValue(int.tryParse(dedData['ma']?.toString() ?? '0') ?? 0);
       sheet.getRangeByName("D53").setValue
-          (int.tryParse(dedData['other']?.toString() ?? '0') ?? 0);
+          ((int.tryParse(dedData['other']?.toString() ?? '0') ?? 0) + varLtc + varLeaveEncashment);
 
       for (int i = 3; i <= 18; i++) {
         xls.Range rangeValue = sheet.getRangeByName("D$i");
@@ -7466,13 +7478,17 @@ class _ItaxPageState extends State<ItaxPage>
           int.tryParse(arrearData['previnc']?.toString() ?? '0') ?? 0;
       int varPrevtax =
           int.tryParse(arrearData['prevtax']?.toString() ?? '0') ?? 0;
+      int varLtc =
+          int.tryParse(arrearData['ltc']?.toString() ?? '0') ?? 0;
+      int varLeaveEncashment =
+          int.tryParse(arrearData['leave_encashment']?.toString() ?? '0') ?? 0;
       int varTg = int.tryParse(itfData['tgross']?.toString() ?? '0') ?? 0;
       sheet.getRangeByName("G3").setValue(varTg);
 
       int varConvContUniform = ['tconv', 'tdrive', 'tuniform'].fold(
           0,
           (total, key) =>
-              total + (int.tryParse(itfData[key]?.toString() ?? '0') ?? 0));
+              total + (int.tryParse(itfData[key]?.toString() ?? '0') ?? 0)) + varLtc + varLeaveEncashment;
       sheet.getRangeByName("G4").setValue(varConvContUniform);
 
       int varBasic = ((['tbp', 'tda', 'tnpa'].fold(

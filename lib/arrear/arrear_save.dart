@@ -53,6 +53,8 @@ class ArrearUpdatePage extends StatefulWidget {
   final String dfsplpay, dfconv, dfpg, dfannual, dfuniform, dfnursing, dfmedical, dfdirt, dftb, dfnight, dfdrive, dfcycle, dfot, dfwashing;
 
   final String bonus, previnc, prevtax;
+  final String ltc;
+  final String leaveEncashment;
 
   const ArrearUpdatePage({
     super.key,
@@ -75,6 +77,8 @@ class ArrearUpdatePage extends StatefulWidget {
     this.bonus = '0',
     this.previnc = '0',
     this.prevtax = '0',
+    this.ltc = '0',
+    this.leaveEncashment = '0',
   });
 
   @override
@@ -221,6 +225,8 @@ class ArrearUpdatePageState extends State<ArrearUpdatePage> with SingleTickerPro
   final bonusController = TextEditingController();
   final previncController = TextEditingController();
   final prevtaxController = TextEditingController();
+  final ltcController = TextEditingController();
+  final leaveEncashmentController = TextEditingController();
 
   // Custom Entries lists per quarter
   List<CustomOtherEntry> q1CustomEntries = [];
@@ -406,6 +412,8 @@ class ArrearUpdatePageState extends State<ArrearUpdatePage> with SingleTickerPro
     bonusController.text = data['bonus']?.toString() ?? widget.bonus;
     previncController.text = data['previnc']?.toString() ?? widget.previnc;
     prevtaxController.text = data['prevtax']?.toString() ?? widget.prevtax;
+    ltcController.text = data['ltc']?.toString() ?? widget.ltc;
+    leaveEncashmentController.text = data['leave_encashment']?.toString() ?? widget.leaveEncashment;
 
     _parseCustomEntriesFromData(data);
   }
@@ -448,6 +456,8 @@ class ArrearUpdatePageState extends State<ArrearUpdatePage> with SingleTickerPro
     bonusController.dispose();
     previncController.dispose();
     prevtaxController.dispose();
+    ltcController.dispose();
+    leaveEncashmentController.dispose();
     super.dispose();
   }
 
@@ -869,6 +879,8 @@ class ArrearUpdatePageState extends State<ArrearUpdatePage> with SingleTickerPro
         'bonus': bonusController.text,
         'previnc': previncController.text,
         'prevtax': prevtaxController.text,
+        'ltc': ltcController.text,
+        'leave_encashment': leaveEncashmentController.text,
       });
 
       if (mounted) {
@@ -1091,8 +1103,10 @@ class ArrearUpdatePageState extends State<ArrearUpdatePage> with SingleTickerPro
 
     // Additional Adjustments specs
     final adjustmentRemainingSpecs = [
-      _ArrearFieldSpec(fieldKey: 'adj_previnc', controller: previncController, widget: AnimatedInputField(label: "PREVIOUS EMPLOYER INCOME", controller: previncController, icon: Icons.business_center_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('adj_previnc'))),
-      _ArrearFieldSpec(fieldKey: 'adj_prevtax', controller: prevtaxController, widget: AnimatedInputField(label: "PREVIOUS EMPLOYER TAX", controller: prevtaxController, icon: Icons.receipt_long_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('adj_prevtax'))),
+      _ArrearFieldSpec(fieldKey: 'adj_previnc', controller: previncController, widget: AnimatedInputField(key: const ValueKey('field_adj_previnc'), label: "PREVIOUS EMPLOYER INCOME", controller: previncController, icon: Icons.business_center_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('adj_previnc'))),
+      _ArrearFieldSpec(fieldKey: 'adj_prevtax', controller: prevtaxController, widget: AnimatedInputField(key: const ValueKey('field_adj_prevtax'), label: "PREVIOUS EMPLOYER TAX", controller: prevtaxController, icon: Icons.receipt_long_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('adj_prevtax'))),
+      _ArrearFieldSpec(fieldKey: 'adj_ltc', controller: ltcController, widget: AnimatedInputField(key: const ValueKey('field_adj_ltc'), label: "LTC", controller: ltcController, icon: Icons.flight_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('adj_ltc'))),
+      _ArrearFieldSpec(fieldKey: 'adj_leave_encashment', controller: leaveEncashmentController, widget: AnimatedInputField(key: const ValueKey('field_adj_leave_encashment'), label: "LEAVE ENCASHMENT", controller: leaveEncashmentController, icon: Icons.beach_access_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('adj_leave_encashment'))),
     ];
 
     final List<Widget> activeAdjWidgets = [

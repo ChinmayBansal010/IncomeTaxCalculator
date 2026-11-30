@@ -245,7 +245,7 @@ Future<Map<String, dynamic>> fetcharrearData() async {
         "dfother", "dfext1",
 
         // Adjustments
-        "bonus", "previnc", "prevtax"
+        "bonus", "previnc", "prevtax", "ltc", "leave_encashment"
       ];
 
       final labelMap = {
@@ -284,6 +284,8 @@ Future<Map<String, dynamic>> fetcharrearData() async {
         "bonus": "Bonus",
         "previnc": "Previous Employer Income",
         "prevtax": "Previous Employer Tax",
+        "ltc": "LTC",
+        "leave_encashment": "Leave Encashment",
       };
 
       final mappedData = <String, Map<String, dynamic>>{};

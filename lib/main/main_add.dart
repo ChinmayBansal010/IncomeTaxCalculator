@@ -411,6 +411,8 @@ class _MainAddPageState extends State<MainAddPage> with SingleTickerProviderStat
         'bonus': '0',
         'previnc': '0',
         'prevtax': '0',
+        'ltc': '0',
+        'leave_encashment': '0',
       });
       await bioRef.child('deddata').child(biometricIdController.text.trim()).set({
         'biometricid': biometricIdController.text,

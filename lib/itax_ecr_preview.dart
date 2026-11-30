@@ -1953,8 +1953,10 @@ _EcrPreviewData _buildPreviewData({
   final tutionRow = _buildTutionRow(arrearData);
   final bonusRow = _buildBonusRow(arrearData);
   final prevEmpRow = _buildPrevEmployerRow(arrearData);
+  final ltcRow = _buildLtcRow(arrearData);
+  final leaveEncashmentRow = _buildLeaveEncashmentRow(arrearData);
   final qtr4Row = _sumRows('QTR - 4 TOTAL',
-      [decRow, janRow, febRow, arrearQ4Row, tutionRow, bonusRow, prevEmpRow]);
+      [decRow, janRow, febRow, arrearQ4Row, tutionRow, bonusRow, prevEmpRow, ltcRow, leaveEncashmentRow]);
 
   final grossTotalRow =
   _sumRows('GROSS TOTAL', [qtr1Row, qtr2Row, qtr3Row, qtr4Row]);
@@ -1989,6 +1991,8 @@ _EcrPreviewData _buildPreviewData({
       tutionRow,
       bonusRow,
       prevEmpRow,
+      ltcRow,
+      leaveEncashmentRow,
       qtr4Row,
       grossTotalRow,
     ],
@@ -2120,6 +2124,28 @@ _EcrRow _buildPrevEmployerRow(Map<String, dynamic> arrearValues) {
   values['netsalary'] = previnc - prevtax;
 
   return _EcrRow(label: 'PREV EMPLOYER', values: values);
+}
+
+_EcrRow _buildLtcRow(Map<String, dynamic> arrearValues) {
+  final values = _emptyValueMap();
+  final ltc = _toInt(arrearValues['ltc']);
+
+  values['otherEarning'] = ltc;
+  values['gross'] = ltc;
+  values['netsalary'] = ltc;
+
+  return _EcrRow(label: 'LTC', values: values);
+}
+
+_EcrRow _buildLeaveEncashmentRow(Map<String, dynamic> arrearValues) {
+  final values = _emptyValueMap();
+  final leaveEncashment = _toInt(arrearValues['leave_encashment']);
+
+  values['otherEarning'] = leaveEncashment;
+  values['gross'] = leaveEncashment;
+  values['netsalary'] = leaveEncashment;
+
+  return _EcrRow(label: 'LEAVE ENCASHMENT', values: values);
 }
 
 _EcrRow _sumRows(String label, List<_EcrRow> rows) {
@@ -2340,7 +2366,7 @@ _TaxSheetDetail _buildNewTaxSheetDetail(
           _TaxSheetEntry(
             code: '',
             label: 'Other deduction value used from deduction sheet',
-            value: _detailAmount(_toInt(dedData['other'])),
+            value: _detailAmount(_toInt(dedData['other']) + _toInt(arrearData['ltc']) + _toInt(arrearData['leave_encashment'])),
           ),
         ],
       ),
@@ -2357,7 +2383,9 @@ _TaxSheetDetail _buildOldTaxSheetDetail(
   final varTg = _toInt(itfData['tgross']);
   final varConvContUniform = _toInt(itfData['tconv']) +
       _toInt(itfData['tdrive']) +
-      _toInt(itfData['tuniform']);
+      _toInt(itfData['tuniform']) +
+      _toInt(arrearData['ltc']) +
+      _toInt(arrearData['leave_encashment']);
   final varBasic = ((_toInt(itfData['tbp']) +
       _toInt(itfData['tda']) +
       _toInt(itfData['tnpa'])) *
