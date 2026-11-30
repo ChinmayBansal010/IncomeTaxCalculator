@@ -6973,8 +6973,7 @@ class _ItaxPageState extends State<ItaxPage>
       sheet
           .getRangeByName("D7")
           .setValue(int.tryParse(itfData['tother']?.toString() ?? '0') ?? 0);
-      int varLtc = int.tryParse(arrearData['ltc']?.toString() ?? '0') ?? 0;
-      int varLeaveEncashment = int.tryParse(arrearData['leave_encashment']?.toString() ?? '0') ?? 0;
+
 
       sheet
           .getRangeByName("D8")
@@ -6994,8 +6993,8 @@ class _ItaxPageState extends State<ItaxPage>
           (int.tryParse(itfData['tdaext2']?.toString() ?? '0') ?? 0) +
           (int.tryParse(itfData['tdaext3']?.toString() ?? '0') ?? 0) +
           (int.tryParse(itfData['tdaext4']?.toString() ?? '0') ?? 0) +
-          varLtc +
-          varLeaveEncashment);
+          (int.tryParse(arrearData['ltc']?.toString() ?? '0') ?? 0 )+
+          (int.tryParse(arrearData['leave_encashment']?.toString() ?? '0') ?? 0));
       sheet.getRangeByName("D9").setValue(
           (int.tryParse(itfData['tta']?.toString() ?? '0') ?? 0) +
               (int.tryParse(itfData['tdaonta']?.toString() ?? '0') ?? 0));
@@ -7141,14 +7140,14 @@ class _ItaxPageState extends State<ItaxPage>
       sheet.getRangeByName("D51").setValue(
           (int.tryParse(itfData['tconv']?.toString() ?? '0') ?? 0)  +
               (int.tryParse(itfData['tuniform']?.toString() ?? '0') ?? 0) +
-              (int.tryParse(itfData['tdrive']?.toString() ?? '0') ?? 0) +
-              varLtc +
-              varLeaveEncashment);
+              (int.tryParse(itfData['tdrive']?.toString() ?? '0') ?? 0));
       sheet
           .getRangeByName("D52")
           .setValue(int.tryParse(dedData['ma']?.toString() ?? '0') ?? 0);
-      sheet.getRangeByName("D53").setValue
-          ((int.tryParse(dedData['other']?.toString() ?? '0') ?? 0) + varLtc + varLeaveEncashment);
+      sheet.getRangeByName("D53").setValue(
+          (int.tryParse(dedData['other']?.toString() ?? '0') ?? 0) +
+          (int.tryParse(arrearData['ltc']?.toString() ?? '0') ?? 0) +
+          (int.tryParse(arrearData['leave_encashment']?.toString() ?? '0') ?? 0));
 
       for (int i = 3; i <= 18; i++) {
         xls.Range rangeValue = sheet.getRangeByName("D$i");

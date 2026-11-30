@@ -2363,11 +2363,11 @@ _TaxSheetDetail _buildNewTaxSheetDetail(
             label: 'Excess Paid',
             value: _detailAmount(_toInt(itaxNew['ep'])),
           ),
-          _TaxSheetEntry(
-            code: '',
-            label: 'Other deduction value used from deduction sheet',
-            value: _detailAmount(_toInt(dedData['other']) + _toInt(arrearData['ltc']) + _toInt(arrearData['leave_encashment'])),
-          ),
+          //_TaxSheetEntry(
+            //code: '',
+            //label: 'Other deduction value used from deduction sheet',
+            //value: _detailAmount(_toInt(dedData['other']) + _toInt(arrearData['ltc']) + _toInt(arrearData['leave_encashment'])),
+          //),
         ],
       ),
     ],
