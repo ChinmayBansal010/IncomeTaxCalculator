@@ -2145,10 +2145,10 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
 
       // Total Deductions: Automatically calculated as sum of all 17 deduction components
       double dedTotal = 0;
-      dedControllers.keys.forEach((key) {
+      for (final key in dedControllers.keys) {
         double val = double.tryParse(monthData[key]?.toString() ?? '0') ?? 0;
         dedTotal += val;
-      });
+      }
       int totalDedVal = dedTotal.round();
       monthData['totalded'] = totalDedVal.toString();
       if (month == widget.shortMonth) {
@@ -2423,6 +2423,71 @@ class AnimatedInputField extends StatefulWidget {
 
 class _AnimatedInputFieldState extends State<AnimatedInputField> {
   bool _isHovered = false;
+  FocusNode? _effectiveFocusNode;
+  bool _createdOwnFocusNode = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _setupFocusNode();
+  }
+
+  @override
+  void didUpdateWidget(AnimatedInputField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.focusNode != oldWidget.focusNode) {
+      _removeFocusListener();
+      _setupFocusNode();
+    }
+  }
+
+  void _setupFocusNode() {
+    if (widget.focusNode != null) {
+      _effectiveFocusNode = widget.focusNode;
+      _createdOwnFocusNode = false;
+    } else {
+      _effectiveFocusNode = FocusNode();
+      _createdOwnFocusNode = true;
+    }
+    _effectiveFocusNode?.addListener(_onFocusChange);
+  }
+
+  void _removeFocusListener() {
+    _effectiveFocusNode?.removeListener(_onFocusChange);
+    if (_createdOwnFocusNode) {
+      _effectiveFocusNode?.dispose();
+    }
+  }
+
+  @override
+  void dispose() {
+    _removeFocusListener();
+    super.dispose();
+  }
+
+  void _onFocusChange() {
+    if (_effectiveFocusNode == null) return;
+    bool isEffectivelyReadOnly = widget.readOnly || !widget.enabled;
+    final isNumberField = widget.keyboardType == TextInputType.number ||
+        widget.keyboardType == const TextInputType.numberWithOptions(signed: true, decimal: true) ||
+        widget.keyboardType == const TextInputType.numberWithOptions(decimal: true);
+
+    if (_effectiveFocusNode!.hasFocus) {
+      if (!isEffectivelyReadOnly && isNumberField && widget.controller.text == '0') {
+        widget.controller.text = '';
+        if (widget.onChanged != null) {
+          widget.onChanged!('');
+        }
+      }
+    } else {
+      if (!isEffectivelyReadOnly && isNumberField && widget.controller.text.trim().isEmpty) {
+        widget.controller.text = '0';
+        if (widget.onChanged != null) {
+          widget.onChanged!('0');
+        }
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -2463,7 +2528,7 @@ class _AnimatedInputFieldState extends State<AnimatedInputField> {
                 ],
               ),
               child: TextField(
-                focusNode: widget.focusNode,
+                focusNode: _effectiveFocusNode,
                 readOnly: isEffectivelyReadOnly,
                 enabled: widget.enabled,
                 keyboardType: widget.keyboardType,

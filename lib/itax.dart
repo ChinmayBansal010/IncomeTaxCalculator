@@ -6863,7 +6863,7 @@ class _ItaxPageState extends State<ItaxPage>
       sheet.getRangeByName("C5").setValue("H.R.A.");
       sheet.getRangeByName("C6").setValue("N.P.A ");
       sheet.getRangeByName("C7").setValue("PREVIOUS EMPLOYER INCOME WITH TUTION AND BONUS");
-      sheet.getRangeByName("C8").setValue("OTHER ALLOWANCE(WITH ARREAR)");
+      sheet.getRangeByName("C8").setValue("OTHER ALLOWANCE(WITH ARREAR) & LTA/LE");
       sheet.getRangeByName("C9").setValue("TA & DA ON TA(WITH ARREAR)");
       sheet.getRangeByName("C10").setValue("NPS EMPLOYER (14%)");
       sheet.getRangeByName("C11").setValue("CONVEYANCE, CONTIGENCY & UNIFORM ALLOWANCE");
@@ -6952,7 +6952,7 @@ class _ItaxPageState extends State<ItaxPage>
           .getRangeByName("B51")
           .setValue("CONVEYANCE, CONTIGENCY & UNIFORM EXEMPTED");
       sheet.getRangeByName("B52").setValue("MEDICAL ALLOWANCE");
-      sheet.getRangeByName("B53").setValue("OTHER EXEMPTED");
+      sheet.getRangeByName("B53").setValue("OTHER & LTA/LE EXEMPTED");
 
       for (int i = 3; i <= 18; i++) {
         sheet.getRangeByName("D$i").cellStyle = commontextStyle;
@@ -7375,7 +7375,7 @@ class _ItaxPageState extends State<ItaxPage>
       sheet.getRangeByName("C3").rowHeight = 17.40;
       sheet
           .getRangeByName("C4")
-          .setValue("Conveyance , Contigency & Uniform Exempted");
+          .setValue("Conveyance,Contigency,Uniform & LTA/LE Exempted");
       sheet.getRangeByName("C5").setValue("Gross Total Income");
       sheet.getRangeByName("C5").cellStyle = commontextStyleBold;
       sheet.getRangeByName("C6").setValue("HRA Rebate");

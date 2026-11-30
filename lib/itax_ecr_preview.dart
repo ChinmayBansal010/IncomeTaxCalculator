@@ -2554,7 +2554,7 @@ _TaxSheetDetail _buildOldTaxSheetDetail(
               highlight: true),
           _TaxSheetEntry(
               code: '2',
-              label: 'Conveyance , Contigency & Uniform Exempted',
+              label: 'Conveyance,Contigency,Uniform & LTA/LE Exempted',
               value: _detailAmount(varConvContUniform)),
           _TaxSheetEntry(
               code: '3',

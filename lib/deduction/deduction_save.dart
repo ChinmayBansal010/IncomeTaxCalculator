@@ -1258,6 +1258,7 @@ class _AnimatedInputField extends StatefulWidget {
   final Function(String)? onChanged;
   final VoidCallback? onTap;
   final Widget? suffixIcon;
+  final FocusNode? focusNode;
 
   const _AnimatedInputField({
     required this.label,
@@ -1267,6 +1268,7 @@ class _AnimatedInputField extends StatefulWidget {
     this.onChanged,
     this.onTap,
     this.suffixIcon,
+    this.focusNode,
   });
 
   @override
@@ -1275,6 +1277,66 @@ class _AnimatedInputField extends StatefulWidget {
 
 class _AnimatedInputFieldState extends State<_AnimatedInputField> {
   bool _isHovered = false;
+  FocusNode? _effectiveFocusNode;
+  bool _createdOwnFocusNode = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _setupFocusNode();
+  }
+
+  @override
+  void didUpdateWidget(_AnimatedInputField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.focusNode != oldWidget.focusNode) {
+      _removeFocusListener();
+      _setupFocusNode();
+    }
+  }
+
+  void _setupFocusNode() {
+    if (widget.focusNode != null) {
+      _effectiveFocusNode = widget.focusNode;
+      _createdOwnFocusNode = false;
+    } else {
+      _effectiveFocusNode = FocusNode();
+      _createdOwnFocusNode = true;
+    }
+    _effectiveFocusNode?.addListener(_onFocusChange);
+  }
+
+  void _removeFocusListener() {
+    _effectiveFocusNode?.removeListener(_onFocusChange);
+    if (_createdOwnFocusNode) {
+      _effectiveFocusNode?.dispose();
+    }
+  }
+
+  @override
+  void dispose() {
+    _removeFocusListener();
+    super.dispose();
+  }
+
+  void _onFocusChange() {
+    if (_effectiveFocusNode == null) return;
+    if (_effectiveFocusNode!.hasFocus) {
+      if (!widget.readOnly && widget.controller.text == '0') {
+        widget.controller.text = '';
+        if (widget.onChanged != null) {
+          widget.onChanged!('');
+        }
+      }
+    } else {
+      if (!widget.readOnly && widget.controller.text.trim().isEmpty) {
+        widget.controller.text = '0';
+        if (widget.onChanged != null) {
+          widget.onChanged!('0');
+        }
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1314,6 +1376,7 @@ class _AnimatedInputFieldState extends State<_AnimatedInputField> {
                 ],
               ),
               child: TextField(
+                focusNode: _effectiveFocusNode,
                 readOnly: widget.readOnly,
                 controller: widget.controller,
                 keyboardType: TextInputType.number,
