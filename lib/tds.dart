@@ -66,11 +66,14 @@ Future<void> exportExcel(bool isZero) async {
     sheet.getRangeByIndex(2, 1, 2, 9).cellStyle.bold = true;
 
     final header = [
-      "Sl. No.", "NAME AS PAN CARD (IT IS USED FOR IDENTIFICATION OF CORRECT NAME) IN CAPITAL LETTERS", "PAN NO AS PRINTED ON PAN CARD", "BMID NO", "DESIGNATION", "SALARY MONTH",
-      "GROSS SALARY EXCLUDING NON TAXABLE", "TAX", "CHALLAN DATE (DD/MM/YYYY)", "SRN", "CHALLAN AMOUNT", "BSR CODE"
+      "Sl. No.", "NAME AS PAN CARD", "PAN NO.", "BMID NO", "DESIGNATION", "SALARY MONTH",
+      "GROSS SALARY EXCLUDING NON TAXABLE", "TAX", "CHALLAN DATE", "SRN", "CHALLAN AMOUNT", "BSR CODE"
     ];
     sheet.importList(header, 3, 1, false);
     sheet.getRangeByIndex(3, 1, 3, 12).cellStyle.wrapText = true;
+    sheet.getRangeByIndex(3, 1, 3, 12).cellStyle.hAlign = xlsio.HAlignType.center;
+    sheet.getRangeByIndex(3, 1, 3, 12).cellStyle.vAlign = xlsio.VAlignType.center;
+    sheet.getRangeByIndex(3, 1, 3, 12).rowHeight = 35;
     sheet.getRangeByIndex(3, 1, 3, 12).autoFit();
 
     int rowIndex = 4;
@@ -90,26 +93,27 @@ Future<void> exportExcel(bool isZero) async {
 
   final sheet = workbook.worksheets.addWithName("Arrear");
 
-  sheet.getRangeByIndex(1, 1, 1, 13).merge();
+  sheet.getRangeByIndex(1, 1, 1, 20).merge();
   sheet.getRangeByIndex(1, 1).setText(sharedData.zone.toUpperCase());
-  sheet.getRangeByIndex(1, 1, 1, 13).cellStyle.hAlign = xlsio.HAlignType.center;
-  sheet.getRangeByIndex(1, 1, 1, 13).cellStyle.vAlign = xlsio.VAlignType.center;
-  sheet.getRangeByIndex(1, 1, 1, 13).cellStyle.bold = true;
+  sheet.getRangeByIndex(1, 1, 1, 20).cellStyle.hAlign = xlsio.HAlignType.center;
+  sheet.getRangeByIndex(1, 1, 1, 20).cellStyle.vAlign = xlsio.VAlignType.center;
+  sheet.getRangeByIndex(1, 1, 1, 20).cellStyle.bold = true;
 
-  sheet.getRangeByIndex(2, 1, 2, 13).merge();
+  sheet.getRangeByIndex(2, 1, 2, 20).merge();
   sheet.getRangeByIndex(2, 1).setText("Details of Arrears for Financial Year ${sharedData.ccurrentYear}");
-  sheet.getRangeByIndex(2, 1, 2, 13).cellStyle.hAlign = xlsio.HAlignType.center;
-  sheet.getRangeByIndex(2, 1, 2, 13).cellStyle.vAlign = xlsio.VAlignType.center;
-  sheet.getRangeByIndex(2, 1, 2, 13).cellStyle.bold = true;
+  sheet.getRangeByIndex(2, 1, 2, 20).cellStyle.hAlign = xlsio.HAlignType.center;
+  sheet.getRangeByIndex(2, 1, 2, 20).cellStyle.vAlign = xlsio.VAlignType.center;
+  sheet.getRangeByIndex(2, 1, 2, 20).cellStyle.bold = true;
 
   final header = [
-    "Sl. No.", "NAME AS PAN CARD (IT IS USED FOR IDENTIFICATION OF CORRECT NAME) IN CAPITAL LETTERS",
-    "PAN NO AS PRINTED ON PAN CARD", "BMID NO", "DESIGNATION", "MAR-MAY-OTHER", 'MAR-MAY-TAX', "JUN-AUG-OTHER", 'JUN-AUG-TAX',
-    "SEPT-NOV-OTHER", 'SEPT-NOV-TAX', "DEC-FEB-OTHER", 'DEC-FEB-TAX'
+    "Sl. No.", "NAME AS PAN CARD",
+    "PAN NO.", "BMID NO", "DESIGNATION", "MAR-MAY", 'MAR-MAY-TAX', "JUN-AUG", 'JUN-AUG-TAX',
+    "SEPT-NOV", 'SEPT-NOV-TAX', "DEC-FEB", 'DEC-FEB-TAX', 'BONUS', 'PREV EMP INCOME', 'PREV EMP TAX', 'LTC', 'LEAVE ENC', 'TOTAL ARR\'S', 'TOTAL TAX'
   ];
   sheet.importList(header, 3, 1, false);
-  sheet.getRangeByIndex(3, 1, 3, 13).cellStyle.wrapText = true;
-  sheet.getRangeByIndex(3, 1, 3, 13).autoFit();
+  sheet.getRangeByIndex(3, 1, 3, 18).cellStyle.wrapText = false;
+  sheet.getRangeByIndex(3, 1, 3, 18).rowHeight = 22;
+  sheet.getRangeByIndex(3, 1, 3, 18).autoFit();
 
   final data = getArrearDataSync(dataMain, arrearData);
   int rowIndex = 4;
@@ -121,6 +125,13 @@ Future<void> exportExcel(bool isZero) async {
   int totalsntax = 0;
   int totaldfother = 0;
   int totaldftax = 0;
+  int totaldfbonus = 0;
+  int totaldfprevinc = 0;
+  int totaldfprevtax = 0;
+  int totaldfltc = 0;
+  int totaldfleaveencashment = 0;
+  int totaltotalarr = 0;
+  int totaltotaltax = 0;
 
   for (var row in data) {
     sheet.importList(row, rowIndex, 1, false);
@@ -132,12 +143,20 @@ Future<void> exportExcel(bool isZero) async {
     totalsntax += parseValue(row[10]);
     totaldfother += parseValue(row[11]);
     totaldftax += parseValue(row[12]);
+    totaldfbonus += parseValue(row[13]);
+    totaldfprevinc += parseValue(row[14]);
+    totaldfprevtax += parseValue(row[15]);
+    totaldfltc += parseValue(row[16]);
+    totaldfleaveencashment += parseValue(row[17]);
+    totaltotalarr += parseValue(row[18]);
+    totaltotaltax += parseValue(row[19]);
+
     rowIndex++;
   }
 
-  List<dynamic> totalRow = ["", "", "", "", "Total", totalmmother, totalmmtax, totaljaother, totaljatax, totalsnother, totalsntax, totaldfother, totaldftax];
+  List<dynamic> totalRow = ["", "", "", "", "Total", totalmmother, totalmmtax, totaljaother, totaljatax, totalsnother, totalsntax, totaldfother, totaldftax, totaldfbonus, totaldfprevinc, totaldfprevtax, totaldfltc, totaldfleaveencashment, totaltotalarr, totaltotaltax];
   sheet.importList(totalRow, rowIndex, 1, false);
-  sheet.getRangeByIndex(1, 1, rowIndex, 13).autoFit();
+  sheet.getRangeByIndex(1, 1, rowIndex, 20).autoFit();
 
   final xlsio.Worksheet firstSheet = workbook.worksheets[0];
   firstSheet.visibility = xlsio.WorksheetVisibility.hidden;
@@ -158,12 +177,28 @@ Future<void> exportExcel(bool isZero) async {
   }
 }
 
+
 List<List<dynamic>> getArrearDataSync(Map<String, dynamic> dataMain, Map<String, dynamic> arrearData) {
   List<List<dynamic>> dataList = [];
   final keys = dataMain.keys.toList();
   for (int i = 0; i < keys.length; i++) {
     final mainEntry = dataMain[keys[i]] is Map ? Map<String, dynamic>.from(dataMain[keys[i]]) : <String, dynamic>{};
     final arrearEntry = arrearData[keys[i]] is Map ? Map<String, dynamic>.from(arrearData[keys[i]]) : <String, dynamic>{};
+    int getTotal(String prefix) {
+      return arrearEntry.entries
+          .where((e) =>
+      e.key.startsWith(prefix) && !e.key.endsWith("ext1"))
+          .fold(0, (sum, e) =>
+      sum + (int.tryParse(e.value?.toString() ?? "") ?? 0));
+    }
+
+    int val(String k) => int.tryParse(arrearEntry[k]?.toString() ?? "") ?? 0;
+
+    int totalArrear = getTotal("mm") + getTotal("ja") + getTotal("sn") +
+        getTotal("df") + val("bonus") + val("previnc") + val("ltc") + val("leave_encashment");
+
+    int totalTax = val("mmext1") + val("jaext1") + val("snext1") +
+        val("dfext1") + val("prevtax");
 
     List<dynamic> row = [
       0,
@@ -171,22 +206,29 @@ List<List<dynamic>> getArrearDataSync(Map<String, dynamic> dataMain, Map<String,
       mainEntry["panno"] ?? "",
       mainEntry["biometricid"] ?? "",
       mainEntry["designation"] ?? "",
-      int.tryParse(arrearEntry["mmother"] ?? "") ?? 0,
-      int.tryParse(arrearEntry["mmext1"] ?? "") ?? 0,
-      int.tryParse(arrearEntry["jaother"] ?? "") ?? 0,
-      int.tryParse(arrearEntry["jaext1"] ?? "") ?? 0,
-      int.tryParse(arrearEntry["snother"] ?? "") ?? 0,
-      int.tryParse(arrearEntry["snext1"] ?? "") ?? 0,
-      int.tryParse(arrearEntry["dfother"] ?? "") ?? 0,
-      int.tryParse(arrearEntry["dfext1"] ?? "") ?? 0,
+      getTotal("mm"),
+      val("mmext1"),
+      getTotal("ja"),
+      val("jaext1"),
+      getTotal("sn"),
+      val("snext1"),
+      getTotal("df"),
+      val("dfext1"),
+      val("bonus"),
+      val("previnc"),
+      val("prevtax"),
+      val("ltc"),
+      val("leave_encashment"),
+      totalArrear,
+      totalTax
     ];
-    if (row.getRange(5, 13).any((value) => value != 0)) {
+
+    if (row.getRange(5, 20).any((value) => value != 0)) {
       dataList.add(row);
     }
-    for (int i = 0; i < dataList.length; i++) {
-      dataList[i][0] = i + 1;
-    }
-
+  }
+  for (int i = 0; i < dataList.length; i++) {
+    dataList[i][0] = i + 1;
   }
   return dataList;
 }
@@ -209,7 +251,6 @@ List<List<dynamic>> getOptimizedData(
     // final dedEntry = dedData[keys[i]] is Map ? Map<String, dynamic>.from(dedData[keys[i]]) : <String, dynamic>{};
 
     int npsemp = parseValue(monthEntry['nps']) > 0 ? ((parseValue(monthEntry['bp'])+parseValue(monthEntry['da'])+parseValue(monthEntry['npa']))*0.14).round() : 0;
-    debugPrint(npsemp.toString());
     int gross = parseValue(monthEntry["gross"]) -
         parseValue(monthEntry["conv"]) -
         parseValue(monthEntry["drive"]) -
