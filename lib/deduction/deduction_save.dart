@@ -1258,7 +1258,6 @@ class _AnimatedInputField extends StatefulWidget {
   final Function(String)? onChanged;
   final VoidCallback? onTap;
   final Widget? suffixIcon;
-  final FocusNode? focusNode;
 
   const _AnimatedInputField({
     required this.label,
@@ -1268,7 +1267,6 @@ class _AnimatedInputField extends StatefulWidget {
     this.onChanged,
     this.onTap,
     this.suffixIcon,
-    this.focusNode,
   });
 
   @override
@@ -1277,63 +1275,33 @@ class _AnimatedInputField extends StatefulWidget {
 
 class _AnimatedInputFieldState extends State<_AnimatedInputField> {
   bool _isHovered = false;
-  FocusNode? _effectiveFocusNode;
-  bool _createdOwnFocusNode = false;
+  late FocusNode _focusNode;
 
   @override
   void initState() {
     super.initState();
-    _setupFocusNode();
-  }
-
-  @override
-  void didUpdateWidget(_AnimatedInputField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.focusNode != oldWidget.focusNode) {
-      _removeFocusListener();
-      _setupFocusNode();
-    }
-  }
-
-  void _setupFocusNode() {
-    if (widget.focusNode != null) {
-      _effectiveFocusNode = widget.focusNode;
-      _createdOwnFocusNode = false;
-    } else {
-      _effectiveFocusNode = FocusNode();
-      _createdOwnFocusNode = true;
-    }
-    _effectiveFocusNode?.addListener(_onFocusChange);
-  }
-
-  void _removeFocusListener() {
-    _effectiveFocusNode?.removeListener(_onFocusChange);
-    if (_createdOwnFocusNode) {
-      _effectiveFocusNode?.dispose();
-    }
+    _focusNode = FocusNode();
+    _focusNode.addListener(_onFocusChange);
   }
 
   @override
   void dispose() {
-    _removeFocusListener();
+    _focusNode.removeListener(_onFocusChange);
+    _focusNode.dispose();
     super.dispose();
   }
 
   void _onFocusChange() {
-    if (_effectiveFocusNode == null) return;
-    if (_effectiveFocusNode!.hasFocus) {
+    if (_focusNode.hasFocus) {
       if (!widget.readOnly && widget.controller.text == '0') {
-        widget.controller.text = '';
-        if (widget.onChanged != null) {
-          widget.onChanged!('');
-        }
+        widget.controller.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: widget.controller.text.length,
+        );
       }
     } else {
       if (!widget.readOnly && widget.controller.text.trim().isEmpty) {
         widget.controller.text = '0';
-        if (widget.onChanged != null) {
-          widget.onChanged!('0');
-        }
       }
     }
   }
@@ -1376,7 +1344,7 @@ class _AnimatedInputFieldState extends State<_AnimatedInputField> {
                 ],
               ),
               child: TextField(
-                focusNode: _effectiveFocusNode,
+                focusNode: _focusNode,
                 readOnly: widget.readOnly,
                 controller: widget.controller,
                 keyboardType: TextInputType.number,
@@ -1384,10 +1352,10 @@ class _AnimatedInputFieldState extends State<_AnimatedInputField> {
                   if (widget.onTap != null) {
                     widget.onTap!();
                   } else if (!widget.readOnly && widget.controller.text == '0') {
-                    widget.controller.text = '';
-                    if (widget.onChanged != null) {
-                      widget.onChanged!('');
-                    }
+                    widget.controller.selection = TextSelection(
+                      baseOffset: 0,
+                      extentOffset: widget.controller.text.length,
+                    );
                   }
                 },
                 style: TextStyle(
@@ -1441,10 +1409,13 @@ class _AnimatedInputFieldState extends State<_AnimatedInputField> {
                     if (newValue.isEmpty) newValue = '0';
                   }
                   if (widget.controller.text != newValue) {
-                    final cursorPosition = TextSelection.collapsed(offset: newValue.length);
+                    TextSelection currentSelection = widget.controller.selection;
+                    if (currentSelection.baseOffset > newValue.length || currentSelection.extentOffset > newValue.length) {
+                      currentSelection = TextSelection.collapsed(offset: newValue.length);
+                    }
                     widget.controller.value = TextEditingValue(
                       text: newValue,
-                      selection: cursorPosition,
+                      selection: currentSelection,
                     );
                   }
                   if (widget.onChanged != null) {

@@ -1046,17 +1046,14 @@ class _AnimatedInputFieldState extends State<AnimatedInputField> {
 
     if (_effectiveFocusNode!.hasFocus) {
       if (isNumberField && !_isDateField && widget.controller.text == '0') {
-        widget.controller.text = '';
-        if (widget.onChanged != null) {
-          widget.onChanged!('');
-        }
+        widget.controller.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: widget.controller.text.length,
+        );
       }
     } else {
       if (isNumberField && !_isDateField && widget.controller.text.trim().isEmpty) {
         widget.controller.text = '0';
-        if (widget.onChanged != null) {
-          widget.onChanged!('0');
-        }
       }
     }
   }
@@ -1123,10 +1120,10 @@ class _AnimatedInputFieldState extends State<AnimatedInputField> {
                   if (!_isDateField &&
                       widget.keyboardType == TextInputType.number &&
                       widget.controller.text == '0') {
-                    widget.controller.text = '';
-                    if (widget.onChanged != null) {
-                      widget.onChanged!('');
-                    }
+                    widget.controller.selection = TextSelection(
+                      baseOffset: 0,
+                      extentOffset: widget.controller.text.length,
+                    );
                   }
                 },
                 onEditingComplete: () {
@@ -1204,10 +1201,13 @@ class _AnimatedInputFieldState extends State<AnimatedInputField> {
                     if (newValue.isEmpty) newValue = '0';
                   }
                   if (widget.controller.text != newValue) {
-                    final cursorPosition = TextSelection.collapsed(offset: newValue.length);
+                    TextSelection currentSelection = widget.controller.selection;
+                    if (currentSelection.baseOffset > newValue.length || currentSelection.extentOffset > newValue.length) {
+                      currentSelection = TextSelection.collapsed(offset: newValue.length);
+                    }
                     widget.controller.value = TextEditingValue(
                       text: newValue,
-                      selection: cursorPosition,
+                      selection: currentSelection,
                     );
                   }
                   if (widget.onChanged != null) {

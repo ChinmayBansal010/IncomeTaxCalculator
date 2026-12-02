@@ -52,32 +52,9 @@ class _FormFieldSpec {
 
 class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProviderStateMixin {
   final Map<String, FocusNode> _focusNodes = {};
-  final Set<String> _zeroSectionFieldKeys = {};
 
   FocusNode _getFocusNode(String key) {
-    return _focusNodes.putIfAbsent(key, () {
-      final node = FocusNode();
-      node.addListener(() {
-        if (!node.hasFocus && mounted) {
-          setState(() {});
-        }
-      });
-      return node;
-    });
-  }
-
-  bool _shouldBeInZeroSection(String key, TextEditingController controller) {
-    final focusNode = _getFocusNode(key);
-    if (focusNode.hasFocus) {
-      return _zeroSectionFieldKeys.contains(key);
-    }
-    bool isZero = _isFieldZero(controller);
-    if (isZero) {
-      _zeroSectionFieldKeys.add(key);
-    } else {
-      _zeroSectionFieldKeys.remove(key);
-    }
-    return isZero;
+    return _focusNodes.putIfAbsent(key, () => FocusNode());
   }
 
   final TextEditingController biometricidController = TextEditingController();
@@ -300,7 +277,6 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
     isNpsChecked = monthData['npschk']?.toString() == '1';
     isEpfChecked = monthData['epfchk']?.toString() == '1';
     isEsiChecked = monthData['esichk']?.toString() == '1';
-    _zeroSectionFieldKeys.clear();
   }
 
   @override
@@ -310,7 +286,6 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
     }
     _focusNodes.forEach((_, node) => node.dispose());
     _focusNodes.clear();
-    _zeroSectionFieldKeys.clear();
     _entranceController.dispose();
     biometricidController.dispose();
     nameController.dispose();
@@ -1009,13 +984,6 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
     );
   }
 
-  bool _isFieldZero(TextEditingController controller) {
-    final text = controller.text.trim();
-    if (text.isEmpty) return true;
-    final val = double.tryParse(text);
-    return val == null || val == 0;
-  }
-
   Widget _buildSectionCard(
     String title,
     IconData icon,
@@ -1539,25 +1507,12 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                 _FormFieldSpec(fieldKey: 'daext1', controller: daext1Controller, widget: AnimatedInputField(key: const ValueKey('field_daext1'), label: "OTHER ALLOWANCE", controller: daext1Controller, icon: Icons.more_horiz_rounded, readOnly: true, onTap: () => _showCustomDaextDialog(context), suffixIcon: IconButton(icon: const Icon(Icons.playlist_add_rounded, color: Color(0xFF2563EB)), tooltip: "Manage Custom Other Allowances", onPressed: () => _showCustomDaextDialog(context)), focusNode: _getFocusNode('daext1'))),
                               ];
 
-                              final List<Widget> activeAllowanceWidgets = [];
-                              final List<Widget> zeroAllowanceWidgets = [];
-
-                              for (var spec in allowanceSpecs) {
-                                if (_shouldBeInZeroSection(spec.fieldKey, spec.controller)) {
-                                  zeroAllowanceWidgets.add(spec.widget);
-                                } else {
-                                  activeAllowanceWidgets.add(spec.widget);
-                                }
-                              }
-
                               return _buildAnimatedSection(
                                 2,
                                 _buildSectionCard(
                                   "Details of Allowance",
                                   Icons.account_balance_wallet_rounded,
-                                  activeAllowanceWidgets,
-                                  expandableTitle: "Other Allowances",
-                                  expandableChildren: zeroAllowanceWidgets,
+                                  allowanceSpecs.map((spec) => spec.widget).toList(),
                                 ),
                               );
                             },
@@ -1570,6 +1525,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                               Icons.payments_rounded,
                               [
                                 AnimatedInputField(
+                                  key: const ValueKey('field_gross'),
                                   label: "GROSS SALARY",
                                   controller: grossController,
                                   icon: Icons.account_balance_rounded,
@@ -1690,25 +1646,12 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                 ),
                               ];
 
-                              final List<Widget> activeDeductionWidgets = [];
-                              final List<Widget> zeroDeductionWidgets = [];
-
-                              for (var spec in deductionSpecs) {
-                                if (_shouldBeInZeroSection(spec.fieldKey, spec.controller)) {
-                                  zeroDeductionWidgets.add(spec.widget);
-                                } else {
-                                  activeDeductionWidgets.add(spec.widget);
-                                }
-                              }
-
                               return _buildAnimatedSection(
                                 4,
                                 _buildSectionCard(
                                   "Details of Deduction",
                                   Icons.money_off_rounded,
-                                  activeDeductionWidgets,
-                                  expandableTitle: "Other Fields",
-                                  expandableChildren: zeroDeductionWidgets,
+                                  deductionSpecs.map((spec) => spec.widget).toList(),
                                 ),
                               );
                             },
@@ -2474,17 +2417,14 @@ class _AnimatedInputFieldState extends State<AnimatedInputField> {
 
     if (_effectiveFocusNode!.hasFocus) {
       if (!isEffectivelyReadOnly && isNumberField && widget.controller.text == '0') {
-        widget.controller.text = '';
-        if (widget.onChanged != null) {
-          widget.onChanged!('');
-        }
+        widget.controller.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: widget.controller.text.length,
+        );
       }
     } else {
       if (!isEffectivelyReadOnly && isNumberField && widget.controller.text.trim().isEmpty) {
         widget.controller.text = '0';
-        if (widget.onChanged != null) {
-          widget.onChanged!('0');
-        }
       }
     }
   }
@@ -2604,10 +2544,10 @@ class _AnimatedInputFieldState extends State<AnimatedInputField> {
                     if (newValue.isEmpty) newValue = '0';
                   }
                   if (widget.controller.text != newValue) {
-                    final cursorPosition = TextSelection.collapsed(offset: newValue.length);
+                    final currentSelection = widget.controller.selection;
                     widget.controller.value = TextEditingValue(
                       text: newValue,
-                      selection: cursorPosition,
+                      selection: currentSelection,
                     );
                   }
                   if (widget.onChanged != null) {

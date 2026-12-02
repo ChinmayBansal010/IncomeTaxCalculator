@@ -87,39 +87,9 @@ class ArrearUpdatePage extends StatefulWidget {
 
 class ArrearUpdatePageState extends State<ArrearUpdatePage> with SingleTickerProviderStateMixin {
   final Map<String, FocusNode> _focusNodes = {};
-  final Set<String> _zeroSectionFieldKeys = {};
 
   FocusNode _getFocusNode(String key) {
-    return _focusNodes.putIfAbsent(key, () {
-      final node = FocusNode();
-      node.addListener(() {
-        if (!node.hasFocus && mounted) {
-          setState(() {});
-        }
-      });
-      return node;
-    });
-  }
-
-  bool _isFieldZero(TextEditingController controller) {
-    final text = controller.text.trim();
-    if (text.isEmpty) return true;
-    final val = double.tryParse(text);
-    return val == null || val == 0;
-  }
-
-  bool _shouldBeInZeroSection(String key, TextEditingController controller) {
-    final focusNode = _getFocusNode(key);
-    if (focusNode.hasFocus) {
-      return _zeroSectionFieldKeys.contains(key);
-    }
-    bool isZero = _isFieldZero(controller);
-    if (isZero) {
-      _zeroSectionFieldKeys.add(key);
-    } else {
-      _zeroSectionFieldKeys.remove(key);
-    }
-    return isZero;
+    return _focusNodes.putIfAbsent(key, () => FocusNode());
   }
 
   final biometricIdController = TextEditingController();
@@ -422,7 +392,6 @@ class ArrearUpdatePageState extends State<ArrearUpdatePage> with SingleTickerPro
   void dispose() {
     _focusNodes.forEach((_, node) => node.dispose());
     _focusNodes.clear();
-    _zeroSectionFieldKeys.clear();
     _entranceController.dispose();
 
     for (var e in q1CustomEntries) { e.dispose(); }
@@ -938,6 +907,7 @@ class ArrearUpdatePageState extends State<ArrearUpdatePage> with SingleTickerPro
   }
 
   Widget _buildOtherInputField({
+    Key? key,
     required String label,
     required TextEditingController controller,
     required IconData icon,
@@ -945,6 +915,7 @@ class ArrearUpdatePageState extends State<ArrearUpdatePage> with SingleTickerPro
   }) {
     final focusNode = _getFocusNode('${qIndex}_other');
     return AnimatedInputField(
+      key: key,
       label: label,
       controller: controller,
       icon: icon,
@@ -969,6 +940,7 @@ class ArrearUpdatePageState extends State<ArrearUpdatePage> with SingleTickerPro
   }) {
     final List<Widget> activeWidgets = [
       AnimatedInputField(
+        key: ValueKey('field_${prefix}_da'),
         label: "DA",
         controller: daController,
         icon: Icons.currency_rupee_rounded,
@@ -976,6 +948,7 @@ class ArrearUpdatePageState extends State<ArrearUpdatePage> with SingleTickerPro
         focusNode: _getFocusNode('${prefix}_da'),
       ),
       AnimatedInputField(
+        key: ValueKey('field_${prefix}_daonta'),
         label: "DA ON TA",
         controller: daontaController,
         icon: Icons.currency_rupee_rounded,
@@ -984,22 +957,14 @@ class ArrearUpdatePageState extends State<ArrearUpdatePage> with SingleTickerPro
       ),
     ];
 
-    final List<Widget> zeroWidgets = [];
-
     for (var spec in remainingSpecs) {
-      if (_shouldBeInZeroSection(spec.fieldKey, spec.controller)) {
-        zeroWidgets.add(spec.widget);
-      } else {
-        activeWidgets.add(spec.widget);
-      }
+      activeWidgets.add(spec.widget);
     }
 
     return _buildSectionCard(
       title,
       icon,
       activeWidgets,
-      expandableTitle: "Other Allowances & Adjustments",
-      expandableChildren: zeroWidgets,
     );
   }
 
@@ -1007,98 +972,98 @@ class ArrearUpdatePageState extends State<ArrearUpdatePage> with SingleTickerPro
   Widget build(BuildContext context) {
     // Q1 (MM)
     final q1RemainingSpecs = [
-      _ArrearFieldSpec(fieldKey: 'mm_hra', controller: mmhraController, widget: AnimatedInputField(label: "HRA", controller: mmhraController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_hra'))),
-      _ArrearFieldSpec(fieldKey: 'mm_pca', controller: mmpcaController, widget: AnimatedInputField(label: "PCA", controller: mmpcaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_pca'))),
-      _ArrearFieldSpec(fieldKey: 'mm_npa', controller: mmnpaController, widget: AnimatedInputField(label: "NPA", controller: mmnpaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_npa'))),
-      _ArrearFieldSpec(fieldKey: 'mm_tution', controller: mmtutionController, widget: AnimatedInputField(label: "TUITION", controller: mmtutionController, icon: Icons.school_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_tution'))),
-      _ArrearFieldSpec(fieldKey: 'mm_splpay', controller: mmsplpayController, widget: AnimatedInputField(label: "SPECIAL PAY", controller: mmsplpayController, icon: Icons.star_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_splpay'))),
-      _ArrearFieldSpec(fieldKey: 'mm_conv', controller: mmconvController, widget: AnimatedInputField(label: "CONVEYANCE", controller: mmconvController, icon: Icons.directions_car_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_conv'))),
-      _ArrearFieldSpec(fieldKey: 'mm_pg', controller: mmpgController, widget: AnimatedInputField(label: "PG", controller: mmpgController, icon: Icons.school_outlined, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_pg'))),
-      _ArrearFieldSpec(fieldKey: 'mm_annual', controller: mmannualController, widget: AnimatedInputField(label: "ANNUAL", controller: mmannualController, icon: Icons.event_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_annual'))),
-      _ArrearFieldSpec(fieldKey: 'mm_uniform', controller: mmuniformController, widget: AnimatedInputField(label: "UNIFORM", controller: mmuniformController, icon: Icons.checkroom_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_uniform'))),
-      _ArrearFieldSpec(fieldKey: 'mm_nursing', controller: mmnursingController, widget: AnimatedInputField(label: "NURSING", controller: mmnursingController, icon: Icons.local_hospital_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_nursing'))),
-      _ArrearFieldSpec(fieldKey: 'mm_medical', controller: mmmedicalController, widget: AnimatedInputField(label: "MEDICAL", controller: mmmedicalController, icon: Icons.medical_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_medical'))),
-      _ArrearFieldSpec(fieldKey: 'mm_dirt', controller: mmdirtController, widget: AnimatedInputField(label: "DIRT", controller: mmdirtController, icon: Icons.cleaning_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_dirt'))),
-      _ArrearFieldSpec(fieldKey: 'mm_tb', controller: mmtbController, widget: AnimatedInputField(label: "TB", controller: mmtbController, icon: Icons.sick_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_tb'))),
-      _ArrearFieldSpec(fieldKey: 'mm_night', controller: mmnightController, widget: AnimatedInputField(label: "NIGHT", controller: mmnightController, icon: Icons.nights_stay_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_night'))),
-      _ArrearFieldSpec(fieldKey: 'mm_drive', controller: mmdriveController, widget: AnimatedInputField(label: "CONTINGENCY", controller: mmdriveController, icon: Icons.warning_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_drive'))),
-      _ArrearFieldSpec(fieldKey: 'mm_cycle', controller: mmcycleController, widget: AnimatedInputField(label: "CYCLE", controller: mmcycleController, icon: Icons.pedal_bike_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_cycle'))),
-      _ArrearFieldSpec(fieldKey: 'mm_ot', controller: mmotController, widget: AnimatedInputField(label: "OT", controller: mmotController, icon: Icons.more_time_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_ot'))),
-      _ArrearFieldSpec(fieldKey: 'mm_washing', controller: mmwashingController, widget: AnimatedInputField(label: "WASHING", controller: mmwashingController, icon: Icons.local_laundry_service_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_washing'))),
-      _ArrearFieldSpec(fieldKey: 'mm_ext1', controller: mmext1Controller, widget: AnimatedInputField(label: "TAX", controller: mmext1Controller, icon: Icons.request_quote_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_ext1'))),
-      _ArrearFieldSpec(fieldKey: 'mm_other', controller: mmotherController, widget: _buildOtherInputField(label: "OTHER", controller: mmotherController, icon: Icons.more_horiz_rounded, qIndex: 1)),
+      _ArrearFieldSpec(fieldKey: 'mm_hra', controller: mmhraController, widget: AnimatedInputField(key: const ValueKey('field_mm_hra'), label: "HRA", controller: mmhraController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_hra'))),
+      _ArrearFieldSpec(fieldKey: 'mm_pca', controller: mmpcaController, widget: AnimatedInputField(key: const ValueKey('field_mm_pca'), label: "PCA", controller: mmpcaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_pca'))),
+      _ArrearFieldSpec(fieldKey: 'mm_npa', controller: mmnpaController, widget: AnimatedInputField(key: const ValueKey('field_mm_npa'), label: "NPA", controller: mmnpaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_npa'))),
+      _ArrearFieldSpec(fieldKey: 'mm_tution', controller: mmtutionController, widget: AnimatedInputField(key: const ValueKey('field_mm_tution'), label: "TUITION", controller: mmtutionController, icon: Icons.school_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_tution'))),
+      _ArrearFieldSpec(fieldKey: 'mm_splpay', controller: mmsplpayController, widget: AnimatedInputField(key: const ValueKey('field_mm_splpay'), label: "SPECIAL PAY", controller: mmsplpayController, icon: Icons.star_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_splpay'))),
+      _ArrearFieldSpec(fieldKey: 'mm_conv', controller: mmconvController, widget: AnimatedInputField(key: const ValueKey('field_mm_conv'), label: "CONVEYANCE", controller: mmconvController, icon: Icons.directions_car_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_conv'))),
+      _ArrearFieldSpec(fieldKey: 'mm_pg', controller: mmpgController, widget: AnimatedInputField(key: const ValueKey('field_mm_pg'), label: "PG", controller: mmpgController, icon: Icons.school_outlined, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_pg'))),
+      _ArrearFieldSpec(fieldKey: 'mm_annual', controller: mmannualController, widget: AnimatedInputField(key: const ValueKey('field_mm_annual'), label: "ANNUAL", controller: mmannualController, icon: Icons.event_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_annual'))),
+      _ArrearFieldSpec(fieldKey: 'mm_uniform', controller: mmuniformController, widget: AnimatedInputField(key: const ValueKey('field_mm_uniform'), label: "UNIFORM", controller: mmuniformController, icon: Icons.checkroom_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_uniform'))),
+      _ArrearFieldSpec(fieldKey: 'mm_nursing', controller: mmnursingController, widget: AnimatedInputField(key: const ValueKey('field_mm_nursing'), label: "NURSING", controller: mmnursingController, icon: Icons.local_hospital_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_nursing'))),
+      _ArrearFieldSpec(fieldKey: 'mm_medical', controller: mmmedicalController, widget: AnimatedInputField(key: const ValueKey('field_mm_medical'), label: "MEDICAL", controller: mmmedicalController, icon: Icons.medical_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_medical'))),
+      _ArrearFieldSpec(fieldKey: 'mm_dirt', controller: mmdirtController, widget: AnimatedInputField(key: const ValueKey('field_mm_dirt'), label: "DIRT", controller: mmdirtController, icon: Icons.cleaning_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_dirt'))),
+      _ArrearFieldSpec(fieldKey: 'mm_tb', controller: mmtbController, widget: AnimatedInputField(key: const ValueKey('field_mm_tb'), label: "TB", controller: mmtbController, icon: Icons.sick_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_tb'))),
+      _ArrearFieldSpec(fieldKey: 'mm_night', controller: mmnightController, widget: AnimatedInputField(key: const ValueKey('field_mm_night'), label: "NIGHT", controller: mmnightController, icon: Icons.nights_stay_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_night'))),
+      _ArrearFieldSpec(fieldKey: 'mm_drive', controller: mmdriveController, widget: AnimatedInputField(key: const ValueKey('field_mm_drive'), label: "CONTINGENCY", controller: mmdriveController, icon: Icons.warning_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_drive'))),
+      _ArrearFieldSpec(fieldKey: 'mm_cycle', controller: mmcycleController, widget: AnimatedInputField(key: const ValueKey('field_mm_cycle'), label: "CYCLE", controller: mmcycleController, icon: Icons.pedal_bike_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_cycle'))),
+      _ArrearFieldSpec(fieldKey: 'mm_ot', controller: mmotController, widget: AnimatedInputField(key: const ValueKey('field_mm_ot'), label: "OT", controller: mmotController, icon: Icons.more_time_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_ot'))),
+      _ArrearFieldSpec(fieldKey: 'mm_washing', controller: mmwashingController, widget: AnimatedInputField(key: const ValueKey('field_mm_washing'), label: "WASHING", controller: mmwashingController, icon: Icons.local_laundry_service_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_washing'))),
+      _ArrearFieldSpec(fieldKey: 'mm_ext1', controller: mmext1Controller, widget: AnimatedInputField(key: const ValueKey('field_mm_ext1'), label: "TAX", controller: mmext1Controller, icon: Icons.request_quote_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('mm_ext1'))),
+      _ArrearFieldSpec(fieldKey: 'mm_other', controller: mmotherController, widget: _buildOtherInputField(key: const ValueKey('field_mm_other'), label: "OTHER", controller: mmotherController, icon: Icons.more_horiz_rounded, qIndex: 1)),
     ];
 
     // Q2 (JA)
     final q2RemainingSpecs = [
-      _ArrearFieldSpec(fieldKey: 'ja_hra', controller: jahraController, widget: AnimatedInputField(label: "HRA", controller: jahraController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_hra'))),
-      _ArrearFieldSpec(fieldKey: 'ja_pca', controller: japcaController, widget: AnimatedInputField(label: "PCA", controller: japcaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_pca'))),
-      _ArrearFieldSpec(fieldKey: 'ja_npa', controller: janpaController, widget: AnimatedInputField(label: "NPA", controller: janpaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_npa'))),
-      _ArrearFieldSpec(fieldKey: 'ja_tution', controller: jatutionController, widget: AnimatedInputField(label: "TUITION", controller: jatutionController, icon: Icons.school_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_tution'))),
-      _ArrearFieldSpec(fieldKey: 'ja_splpay', controller: jasplpayController, widget: AnimatedInputField(label: "SPECIAL PAY", controller: jasplpayController, icon: Icons.star_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_splpay'))),
-      _ArrearFieldSpec(fieldKey: 'ja_conv', controller: jaconvController, widget: AnimatedInputField(label: "CONVEYANCE", controller: jaconvController, icon: Icons.directions_car_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_conv'))),
-      _ArrearFieldSpec(fieldKey: 'ja_pg', controller: japgController, widget: AnimatedInputField(label: "PG", controller: japgController, icon: Icons.school_outlined, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_pg'))),
-      _ArrearFieldSpec(fieldKey: 'ja_annual', controller: jaannualController, widget: AnimatedInputField(label: "ANNUAL", controller: jaannualController, icon: Icons.event_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_annual'))),
-      _ArrearFieldSpec(fieldKey: 'ja_uniform', controller: jauniformController, widget: AnimatedInputField(label: "UNIFORM", controller: jauniformController, icon: Icons.checkroom_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_uniform'))),
-      _ArrearFieldSpec(fieldKey: 'ja_nursing', controller: janursingController, widget: AnimatedInputField(label: "NURSING", controller: janursingController, icon: Icons.local_hospital_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_nursing'))),
-      _ArrearFieldSpec(fieldKey: 'ja_medical', controller: jamedicalController, widget: AnimatedInputField(label: "MEDICAL", controller: jamedicalController, icon: Icons.medical_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_medical'))),
-      _ArrearFieldSpec(fieldKey: 'ja_dirt', controller: jadirtController, widget: AnimatedInputField(label: "DIRT", controller: jadirtController, icon: Icons.cleaning_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_dirt'))),
-      _ArrearFieldSpec(fieldKey: 'ja_tb', controller: jatbController, widget: AnimatedInputField(label: "TB", controller: jatbController, icon: Icons.sick_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_tb'))),
-      _ArrearFieldSpec(fieldKey: 'ja_night', controller: janightController, widget: AnimatedInputField(label: "NIGHT", controller: janightController, icon: Icons.nights_stay_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_night'))),
-      _ArrearFieldSpec(fieldKey: 'ja_drive', controller: jadriveController, widget: AnimatedInputField(label: "CONTINGENCY", controller: jadriveController, icon: Icons.warning_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_drive'))),
-      _ArrearFieldSpec(fieldKey: 'ja_cycle', controller: jacycleController, widget: AnimatedInputField(label: "CYCLE", controller: jacycleController, icon: Icons.pedal_bike_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_cycle'))),
-      _ArrearFieldSpec(fieldKey: 'ja_ot', controller: jaotController, widget: AnimatedInputField(label: "OT", controller: jaotController, icon: Icons.more_time_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_ot'))),
-      _ArrearFieldSpec(fieldKey: 'ja_washing', controller: jawashingController, widget: AnimatedInputField(label: "WASHING", controller: jawashingController, icon: Icons.local_laundry_service_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_washing'))),
-      _ArrearFieldSpec(fieldKey: 'ja_ext1', controller: jaext1Controller, widget: AnimatedInputField(label: "TAX", controller: jaext1Controller, icon: Icons.request_quote_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_ext1'))),
-      _ArrearFieldSpec(fieldKey: 'ja_other', controller: jaotherController, widget: _buildOtherInputField(label: "OTHER", controller: jaotherController, icon: Icons.more_horiz_rounded, qIndex: 2)),
+      _ArrearFieldSpec(fieldKey: 'ja_hra', controller: jahraController, widget: AnimatedInputField(key: const ValueKey('field_ja_hra'), label: "HRA", controller: jahraController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_hra'))),
+      _ArrearFieldSpec(fieldKey: 'ja_pca', controller: japcaController, widget: AnimatedInputField(key: const ValueKey('field_ja_pca'), label: "PCA", controller: japcaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_pca'))),
+      _ArrearFieldSpec(fieldKey: 'ja_npa', controller: janpaController, widget: AnimatedInputField(key: const ValueKey('field_ja_npa'), label: "NPA", controller: janpaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_npa'))),
+      _ArrearFieldSpec(fieldKey: 'ja_tution', controller: jatutionController, widget: AnimatedInputField(key: const ValueKey('field_ja_tution'), label: "TUITION", controller: jatutionController, icon: Icons.school_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_tution'))),
+      _ArrearFieldSpec(fieldKey: 'ja_splpay', controller: jasplpayController, widget: AnimatedInputField(key: const ValueKey('field_ja_splpay'), label: "SPECIAL PAY", controller: jasplpayController, icon: Icons.star_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_splpay'))),
+      _ArrearFieldSpec(fieldKey: 'ja_conv', controller: jaconvController, widget: AnimatedInputField(key: const ValueKey('field_ja_conv'), label: "CONVEYANCE", controller: jaconvController, icon: Icons.directions_car_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_conv'))),
+      _ArrearFieldSpec(fieldKey: 'ja_pg', controller: japgController, widget: AnimatedInputField(key: const ValueKey('field_ja_pg'), label: "PG", controller: japgController, icon: Icons.school_outlined, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_pg'))),
+      _ArrearFieldSpec(fieldKey: 'ja_annual', controller: jaannualController, widget: AnimatedInputField(key: const ValueKey('field_ja_annual'), label: "ANNUAL", controller: jaannualController, icon: Icons.event_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_annual'))),
+      _ArrearFieldSpec(fieldKey: 'ja_uniform', controller: jauniformController, widget: AnimatedInputField(key: const ValueKey('field_ja_uniform'), label: "UNIFORM", controller: jauniformController, icon: Icons.checkroom_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_uniform'))),
+      _ArrearFieldSpec(fieldKey: 'ja_nursing', controller: janursingController, widget: AnimatedInputField(key: const ValueKey('field_ja_nursing'), label: "NURSING", controller: janursingController, icon: Icons.local_hospital_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_nursing'))),
+      _ArrearFieldSpec(fieldKey: 'ja_medical', controller: jamedicalController, widget: AnimatedInputField(key: const ValueKey('field_ja_medical'), label: "MEDICAL", controller: jamedicalController, icon: Icons.medical_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_medical'))),
+      _ArrearFieldSpec(fieldKey: 'ja_dirt', controller: jadirtController, widget: AnimatedInputField(key: const ValueKey('field_ja_dirt'), label: "DIRT", controller: jadirtController, icon: Icons.cleaning_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_dirt'))),
+      _ArrearFieldSpec(fieldKey: 'ja_tb', controller: jatbController, widget: AnimatedInputField(key: const ValueKey('field_ja_tb'), label: "TB", controller: jatbController, icon: Icons.sick_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_tb'))),
+      _ArrearFieldSpec(fieldKey: 'ja_night', controller: janightController, widget: AnimatedInputField(key: const ValueKey('field_ja_night'), label: "NIGHT", controller: janightController, icon: Icons.nights_stay_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_night'))),
+      _ArrearFieldSpec(fieldKey: 'ja_drive', controller: jadriveController, widget: AnimatedInputField(key: const ValueKey('field_ja_drive'), label: "CONTINGENCY", controller: jadriveController, icon: Icons.warning_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_drive'))),
+      _ArrearFieldSpec(fieldKey: 'ja_cycle', controller: jacycleController, widget: AnimatedInputField(key: const ValueKey('field_ja_cycle'), label: "CYCLE", controller: jacycleController, icon: Icons.pedal_bike_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_cycle'))),
+      _ArrearFieldSpec(fieldKey: 'ja_ot', controller: jaotController, widget: AnimatedInputField(key: const ValueKey('field_ja_ot'), label: "OT", controller: jaotController, icon: Icons.more_time_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_ot'))),
+      _ArrearFieldSpec(fieldKey: 'ja_washing', controller: jawashingController, widget: AnimatedInputField(key: const ValueKey('field_ja_washing'), label: "WASHING", controller: jawashingController, icon: Icons.local_laundry_service_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_washing'))),
+      _ArrearFieldSpec(fieldKey: 'ja_ext1', controller: jaext1Controller, widget: AnimatedInputField(key: const ValueKey('field_ja_ext1'), label: "TAX", controller: jaext1Controller, icon: Icons.request_quote_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ja_ext1'))),
+      _ArrearFieldSpec(fieldKey: 'ja_other', controller: jaotherController, widget: _buildOtherInputField(key: const ValueKey('field_ja_other'), label: "OTHER", controller: jaotherController, icon: Icons.more_horiz_rounded, qIndex: 2)),
     ];
 
     // Q3 (SN)
     final q3RemainingSpecs = [
-      _ArrearFieldSpec(fieldKey: 'sn_hra', controller: snhraController, widget: AnimatedInputField(label: "HRA", controller: snhraController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_hra'))),
-      _ArrearFieldSpec(fieldKey: 'sn_pca', controller: snpcaController, widget: AnimatedInputField(label: "PCA", controller: snpcaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_pca'))),
-      _ArrearFieldSpec(fieldKey: 'sn_npa', controller: snnpaController, widget: AnimatedInputField(label: "NPA", controller: snnpaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_npa'))),
-      _ArrearFieldSpec(fieldKey: 'sn_tution', controller: sntutionController, widget: AnimatedInputField(label: "TUITION", controller: sntutionController, icon: Icons.school_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_tution'))),
-      _ArrearFieldSpec(fieldKey: 'sn_splpay', controller: snsplpayController, widget: AnimatedInputField(label: "SPECIAL PAY", controller: snsplpayController, icon: Icons.star_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_splpay'))),
-      _ArrearFieldSpec(fieldKey: 'sn_conv', controller: snconvController, widget: AnimatedInputField(label: "CONVEYANCE", controller: snconvController, icon: Icons.directions_car_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_conv'))),
-      _ArrearFieldSpec(fieldKey: 'sn_pg', controller: snpgController, widget: AnimatedInputField(label: "PG", controller: snpgController, icon: Icons.school_outlined, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_pg'))),
-      _ArrearFieldSpec(fieldKey: 'sn_annual', controller: snannualController, widget: AnimatedInputField(label: "ANNUAL", controller: snannualController, icon: Icons.event_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_annual'))),
-      _ArrearFieldSpec(fieldKey: 'sn_uniform', controller: snuniformController, widget: AnimatedInputField(label: "UNIFORM", controller: snuniformController, icon: Icons.checkroom_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_uniform'))),
-      _ArrearFieldSpec(fieldKey: 'sn_nursing', controller: snnursingController, widget: AnimatedInputField(label: "NURSING", controller: snnursingController, icon: Icons.local_hospital_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_nursing'))),
-      _ArrearFieldSpec(fieldKey: 'sn_medical', controller: snmedicalController, widget: AnimatedInputField(label: "MEDICAL", controller: snmedicalController, icon: Icons.medical_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_medical'))),
-      _ArrearFieldSpec(fieldKey: 'sn_dirt', controller: sndirtController, widget: AnimatedInputField(label: "DIRT", controller: sndirtController, icon: Icons.cleaning_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_dirt'))),
-      _ArrearFieldSpec(fieldKey: 'sn_tb', controller: sntbController, widget: AnimatedInputField(label: "TB", controller: sntbController, icon: Icons.sick_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_tb'))),
-      _ArrearFieldSpec(fieldKey: 'sn_night', controller: snightController, widget: AnimatedInputField(label: "NIGHT", controller: snightController, icon: Icons.nights_stay_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_night'))),
-      _ArrearFieldSpec(fieldKey: 'sn_drive', controller: sndriveController, widget: AnimatedInputField(label: "CONTINGENCY", controller: sndriveController, icon: Icons.warning_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_drive'))),
-      _ArrearFieldSpec(fieldKey: 'sn_cycle', controller: sncycleController, widget: AnimatedInputField(label: "CYCLE", controller: sncycleController, icon: Icons.pedal_bike_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_cycle'))),
-      _ArrearFieldSpec(fieldKey: 'sn_ot', controller: snotController, widget: AnimatedInputField(label: "OT", controller: snotController, icon: Icons.more_time_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_ot'))),
-      _ArrearFieldSpec(fieldKey: 'sn_washing', controller: snwashingController, widget: AnimatedInputField(label: "WASHING", controller: snwashingController, icon: Icons.local_laundry_service_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_washing'))),
-      _ArrearFieldSpec(fieldKey: 'sn_ext1', controller: snext1Controller, widget: AnimatedInputField(label: "TAX", controller: snext1Controller, icon: Icons.request_quote_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_ext1'))),
-      _ArrearFieldSpec(fieldKey: 'sn_other', controller: snotherController, widget: _buildOtherInputField(label: "OTHER", controller: snotherController, icon: Icons.more_horiz_rounded, qIndex: 3)),
+      _ArrearFieldSpec(fieldKey: 'sn_hra', controller: snhraController, widget: AnimatedInputField(key: const ValueKey('field_sn_hra'), label: "HRA", controller: snhraController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_hra'))),
+      _ArrearFieldSpec(fieldKey: 'sn_pca', controller: snpcaController, widget: AnimatedInputField(key: const ValueKey('field_sn_pca'), label: "PCA", controller: snpcaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_pca'))),
+      _ArrearFieldSpec(fieldKey: 'sn_npa', controller: snnpaController, widget: AnimatedInputField(key: const ValueKey('field_sn_npa'), label: "NPA", controller: snnpaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_npa'))),
+      _ArrearFieldSpec(fieldKey: 'sn_tution', controller: sntutionController, widget: AnimatedInputField(key: const ValueKey('field_sn_tution'), label: "TUITION", controller: sntutionController, icon: Icons.school_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_tution'))),
+      _ArrearFieldSpec(fieldKey: 'sn_splpay', controller: snsplpayController, widget: AnimatedInputField(key: const ValueKey('field_sn_splpay'), label: "SPECIAL PAY", controller: snsplpayController, icon: Icons.star_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_splpay'))),
+      _ArrearFieldSpec(fieldKey: 'sn_conv', controller: snconvController, widget: AnimatedInputField(key: const ValueKey('field_sn_conv'), label: "CONVEYANCE", controller: snconvController, icon: Icons.directions_car_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_conv'))),
+      _ArrearFieldSpec(fieldKey: 'sn_pg', controller: snpgController, widget: AnimatedInputField(key: const ValueKey('field_sn_pg'), label: "PG", controller: snpgController, icon: Icons.school_outlined, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_pg'))),
+      _ArrearFieldSpec(fieldKey: 'sn_annual', controller: snannualController, widget: AnimatedInputField(key: const ValueKey('field_sn_annual'), label: "ANNUAL", controller: snannualController, icon: Icons.event_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_annual'))),
+      _ArrearFieldSpec(fieldKey: 'sn_uniform', controller: snuniformController, widget: AnimatedInputField(key: const ValueKey('field_sn_uniform'), label: "UNIFORM", controller: snuniformController, icon: Icons.checkroom_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_uniform'))),
+      _ArrearFieldSpec(fieldKey: 'sn_nursing', controller: snnursingController, widget: AnimatedInputField(key: const ValueKey('field_sn_nursing'), label: "NURSING", controller: snnursingController, icon: Icons.local_hospital_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_nursing'))),
+      _ArrearFieldSpec(fieldKey: 'sn_medical', controller: snmedicalController, widget: AnimatedInputField(key: const ValueKey('field_sn_medical'), label: "MEDICAL", controller: snmedicalController, icon: Icons.medical_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_medical'))),
+      _ArrearFieldSpec(fieldKey: 'sn_dirt', controller: sndirtController, widget: AnimatedInputField(key: const ValueKey('field_sn_dirt'), label: "DIRT", controller: sndirtController, icon: Icons.cleaning_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_dirt'))),
+      _ArrearFieldSpec(fieldKey: 'sn_tb', controller: sntbController, widget: AnimatedInputField(key: const ValueKey('field_sn_tb'), label: "TB", controller: sntbController, icon: Icons.sick_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_tb'))),
+      _ArrearFieldSpec(fieldKey: 'sn_night', controller: snightController, widget: AnimatedInputField(key: const ValueKey('field_sn_night'), label: "NIGHT", controller: snightController, icon: Icons.nights_stay_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_night'))),
+      _ArrearFieldSpec(fieldKey: 'sn_drive', controller: sndriveController, widget: AnimatedInputField(key: const ValueKey('field_sn_drive'), label: "CONTINGENCY", controller: sndriveController, icon: Icons.warning_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_drive'))),
+      _ArrearFieldSpec(fieldKey: 'sn_cycle', controller: sncycleController, widget: AnimatedInputField(key: const ValueKey('field_sn_cycle'), label: "CYCLE", controller: sncycleController, icon: Icons.pedal_bike_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_cycle'))),
+      _ArrearFieldSpec(fieldKey: 'sn_ot', controller: snotController, widget: AnimatedInputField(key: const ValueKey('field_sn_ot'), label: "OT", controller: snotController, icon: Icons.more_time_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_ot'))),
+      _ArrearFieldSpec(fieldKey: 'sn_washing', controller: snwashingController, widget: AnimatedInputField(key: const ValueKey('field_sn_washing'), label: "WASHING", controller: snwashingController, icon: Icons.local_laundry_service_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_washing'))),
+      _ArrearFieldSpec(fieldKey: 'sn_ext1', controller: snext1Controller, widget: AnimatedInputField(key: const ValueKey('field_sn_ext1'), label: "TAX", controller: snext1Controller, icon: Icons.request_quote_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('sn_ext1'))),
+      _ArrearFieldSpec(fieldKey: 'sn_other', controller: snotherController, widget: _buildOtherInputField(key: const ValueKey('field_sn_other'), label: "OTHER", controller: snotherController, icon: Icons.more_horiz_rounded, qIndex: 3)),
     ];
 
     // Q4 (DF)
     final q4RemainingSpecs = [
-      _ArrearFieldSpec(fieldKey: 'df_hra', controller: dfhraController, widget: AnimatedInputField(label: "HRA", controller: dfhraController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_hra'))),
-      _ArrearFieldSpec(fieldKey: 'df_pca', controller: dfpcaController, widget: AnimatedInputField(label: "PCA", controller: dfpcaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_pca'))),
-      _ArrearFieldSpec(fieldKey: 'df_npa', controller: dfnpaController, widget: AnimatedInputField(label: "NPA", controller: dfnpaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_npa'))),
-      _ArrearFieldSpec(fieldKey: 'df_tution', controller: dftutionController, widget: AnimatedInputField(label: "TUITION", controller: dftutionController, icon: Icons.school_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_tution'))),
-      _ArrearFieldSpec(fieldKey: 'df_splpay', controller: dfsplpayController, widget: AnimatedInputField(label: "SPECIAL PAY", controller: dfsplpayController, icon: Icons.star_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_splpay'))),
-      _ArrearFieldSpec(fieldKey: 'df_conv', controller: dfconvController, widget: AnimatedInputField(label: "CONVEYANCE", controller: dfconvController, icon: Icons.directions_car_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_conv'))),
-      _ArrearFieldSpec(fieldKey: 'df_pg', controller: dfpgController, widget: AnimatedInputField(label: "PG", controller: dfpgController, icon: Icons.school_outlined, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_pg'))),
-      _ArrearFieldSpec(fieldKey: 'df_annual', controller: dfannualController, widget: AnimatedInputField(label: "ANNUAL", controller: dfannualController, icon: Icons.event_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_annual'))),
-      _ArrearFieldSpec(fieldKey: 'df_uniform', controller: dfuniformController, widget: AnimatedInputField(label: "UNIFORM", controller: dfuniformController, icon: Icons.checkroom_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_uniform'))),
-      _ArrearFieldSpec(fieldKey: 'df_nursing', controller: dfnursingController, widget: AnimatedInputField(label: "NURSING", controller: dfnursingController, icon: Icons.local_hospital_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_nursing'))),
-      _ArrearFieldSpec(fieldKey: 'df_medical', controller: dfmedicalController, widget: AnimatedInputField(label: "MEDICAL", controller: dfmedicalController, icon: Icons.medical_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_medical'))),
-      _ArrearFieldSpec(fieldKey: 'df_dirt', controller: dfdirtController, widget: AnimatedInputField(label: "DIRT", controller: dfdirtController, icon: Icons.cleaning_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_dirt'))),
-      _ArrearFieldSpec(fieldKey: 'df_tb', controller: dftbController, widget: AnimatedInputField(label: "TB", controller: dftbController, icon: Icons.sick_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_tb'))),
-      _ArrearFieldSpec(fieldKey: 'df_night', controller: dfnightController, widget: AnimatedInputField(label: "NIGHT", controller: dfnightController, icon: Icons.nights_stay_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_night'))),
-      _ArrearFieldSpec(fieldKey: 'df_drive', controller: dfdriveController, widget: AnimatedInputField(label: "CONTINGENCY", controller: dfdriveController, icon: Icons.warning_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_drive'))),
-      _ArrearFieldSpec(fieldKey: 'df_cycle', controller: dfcycleController, widget: AnimatedInputField(label: "CYCLE", controller: dfcycleController, icon: Icons.pedal_bike_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_cycle'))),
-      _ArrearFieldSpec(fieldKey: 'df_ot', controller: dfotController, widget: AnimatedInputField(label: "OT", controller: dfotController, icon: Icons.more_time_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_ot'))),
-      _ArrearFieldSpec(fieldKey: 'df_washing', controller: dfwashingController, widget: AnimatedInputField(label: "WASHING", controller: dfwashingController, icon: Icons.local_laundry_service_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_washing'))),
-      _ArrearFieldSpec(fieldKey: 'df_ext1', controller: dfext1Controller, widget: AnimatedInputField(label: "TAX", controller: dfext1Controller, icon: Icons.request_quote_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_ext1'))),
-      _ArrearFieldSpec(fieldKey: 'df_other', controller: dfotherController, widget: _buildOtherInputField(label: "OTHER", controller: dfotherController, icon: Icons.more_horiz_rounded, qIndex: 4)),
+      _ArrearFieldSpec(fieldKey: 'df_hra', controller: dfhraController, widget: AnimatedInputField(key: const ValueKey('field_df_hra'), label: "HRA", controller: dfhraController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_hra'))),
+      _ArrearFieldSpec(fieldKey: 'df_pca', controller: dfpcaController, widget: AnimatedInputField(key: const ValueKey('field_df_pca'), label: "PCA", controller: dfpcaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_pca'))),
+      _ArrearFieldSpec(fieldKey: 'df_npa', controller: dfnpaController, widget: AnimatedInputField(key: const ValueKey('field_df_npa'), label: "NPA", controller: dfnpaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_npa'))),
+      _ArrearFieldSpec(fieldKey: 'df_tution', controller: dftutionController, widget: AnimatedInputField(key: const ValueKey('field_df_tution'), label: "TUITION", controller: dftutionController, icon: Icons.school_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_tution'))),
+      _ArrearFieldSpec(fieldKey: 'df_splpay', controller: dfsplpayController, widget: AnimatedInputField(key: const ValueKey('field_df_splpay'), label: "SPECIAL PAY", controller: dfsplpayController, icon: Icons.star_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_splpay'))),
+      _ArrearFieldSpec(fieldKey: 'df_conv', controller: dfconvController, widget: AnimatedInputField(key: const ValueKey('field_df_conv'), label: "CONVEYANCE", controller: dfconvController, icon: Icons.directions_car_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_conv'))),
+      _ArrearFieldSpec(fieldKey: 'df_pg', controller: dfpgController, widget: AnimatedInputField(key: const ValueKey('field_df_pg'), label: "PG", controller: dfpgController, icon: Icons.school_outlined, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_pg'))),
+      _ArrearFieldSpec(fieldKey: 'df_annual', controller: dfannualController, widget: AnimatedInputField(key: const ValueKey('field_df_annual'), label: "ANNUAL", controller: dfannualController, icon: Icons.event_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_annual'))),
+      _ArrearFieldSpec(fieldKey: 'df_uniform', controller: dfuniformController, widget: AnimatedInputField(key: const ValueKey('field_df_uniform'), label: "UNIFORM", controller: dfuniformController, icon: Icons.checkroom_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_uniform'))),
+      _ArrearFieldSpec(fieldKey: 'df_nursing', controller: dfnursingController, widget: AnimatedInputField(key: const ValueKey('field_df_nursing'), label: "NURSING", controller: dfnursingController, icon: Icons.local_hospital_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_nursing'))),
+      _ArrearFieldSpec(fieldKey: 'df_medical', controller: dfmedicalController, widget: AnimatedInputField(key: const ValueKey('field_df_medical'), label: "MEDICAL", controller: dfmedicalController, icon: Icons.medical_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_medical'))),
+      _ArrearFieldSpec(fieldKey: 'df_dirt', controller: dfdirtController, widget: AnimatedInputField(key: const ValueKey('field_df_dirt'), label: "DIRT", controller: dfdirtController, icon: Icons.cleaning_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_dirt'))),
+      _ArrearFieldSpec(fieldKey: 'df_tb', controller: dftbController, widget: AnimatedInputField(key: const ValueKey('field_df_tb'), label: "TB", controller: dftbController, icon: Icons.sick_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_tb'))),
+      _ArrearFieldSpec(fieldKey: 'df_night', controller: dfnightController, widget: AnimatedInputField(key: const ValueKey('field_df_night'), label: "NIGHT", controller: dfnightController, icon: Icons.nights_stay_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_night'))),
+      _ArrearFieldSpec(fieldKey: 'df_drive', controller: dfdriveController, widget: AnimatedInputField(key: const ValueKey('field_df_drive'), label: "CONTINGENCY", controller: dfdriveController, icon: Icons.warning_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_drive'))),
+      _ArrearFieldSpec(fieldKey: 'df_cycle', controller: dfcycleController, widget: AnimatedInputField(key: const ValueKey('field_df_cycle'), label: "CYCLE", controller: dfcycleController, icon: Icons.pedal_bike_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_cycle'))),
+      _ArrearFieldSpec(fieldKey: 'df_ot', controller: dfotController, widget: AnimatedInputField(key: const ValueKey('field_df_ot'), label: "OT", controller: dfotController, icon: Icons.more_time_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_ot'))),
+      _ArrearFieldSpec(fieldKey: 'df_washing', controller: dfwashingController, widget: AnimatedInputField(key: const ValueKey('field_df_washing'), label: "WASHING", controller: dfwashingController, icon: Icons.local_laundry_service_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_washing'))),
+      _ArrearFieldSpec(fieldKey: 'df_ext1', controller: dfext1Controller, widget: AnimatedInputField(key: const ValueKey('field_df_ext1'), label: "TAX", controller: dfext1Controller, icon: Icons.request_quote_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('df_ext1'))),
+      _ArrearFieldSpec(fieldKey: 'df_other', controller: dfotherController, widget: _buildOtherInputField(key: const ValueKey('field_df_other'), label: "OTHER", controller: dfotherController, icon: Icons.more_horiz_rounded, qIndex: 4)),
     ];
 
     // Additional Adjustments specs
@@ -1111,22 +1076,15 @@ class ArrearUpdatePageState extends State<ArrearUpdatePage> with SingleTickerPro
 
     final List<Widget> activeAdjWidgets = [
       AnimatedInputField(
+        key: const ValueKey('field_adj_bonus'),
         label: "BONUS",
         controller: bonusController,
         icon: Icons.monetization_on_rounded,
         keyboardType: TextInputType.number,
         focusNode: _getFocusNode('adj_bonus'),
       ),
+      ...adjustmentRemainingSpecs.map((spec) => spec.widget),
     ];
-
-    final List<Widget> zeroAdjWidgets = [];
-    for (var spec in adjustmentRemainingSpecs) {
-      if (_shouldBeInZeroSection(spec.fieldKey, spec.controller)) {
-        zeroAdjWidgets.add(spec.widget);
-      } else {
-        activeAdjWidgets.add(spec.widget);
-      }
-    }
 
     return Scaffold(
       backgroundColor: const Color(0xFFF1F5F9),
@@ -1311,8 +1269,6 @@ class ArrearUpdatePageState extends State<ArrearUpdatePage> with SingleTickerPro
                               "Additional Adjustments",
                               Icons.add_card_rounded,
                               activeAdjWidgets,
-                              expandableTitle: "Other Adjustments",
-                              expandableChildren: zeroAdjWidgets,
                             ),
                           ),
                         ],
@@ -1612,17 +1568,14 @@ class _AnimatedInputFieldState extends State<AnimatedInputField> {
 
     if (_effectiveFocusNode!.hasFocus) {
       if (!widget.readOnly && isNumberField && !_isDateField && widget.controller.text == '0') {
-        widget.controller.text = '';
-        if (widget.onChanged != null) {
-          widget.onChanged!('');
-        }
+        widget.controller.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: widget.controller.text.length,
+        );
       }
     } else {
       if (!widget.readOnly && isNumberField && !_isDateField && widget.controller.text.trim().isEmpty) {
         widget.controller.text = '0';
-        if (widget.onChanged != null) {
-          widget.onChanged!('0');
-        }
       }
     }
   }
@@ -1690,7 +1643,10 @@ class _AnimatedInputFieldState extends State<AnimatedInputField> {
                       !widget.readOnly &&
                       widget.keyboardType == TextInputType.number &&
                       widget.controller.text == '0') {
-                    widget.controller.text = '';
+                    widget.controller.selection = TextSelection(
+                      baseOffset: 0,
+                      extentOffset: widget.controller.text.length,
+                    );
                   }
                 },
                 onEditingComplete: () {
@@ -1777,10 +1733,13 @@ class _AnimatedInputFieldState extends State<AnimatedInputField> {
                     if (newValue.isEmpty) newValue = '0';
                   }
                   if (widget.controller.text != newValue) {
-                    final cursorPosition = TextSelection.collapsed(offset: newValue.length);
+                    TextSelection currentSelection = widget.controller.selection;
+                    if (currentSelection.baseOffset > newValue.length || currentSelection.extentOffset > newValue.length) {
+                      currentSelection = TextSelection.collapsed(offset: newValue.length);
+                    }
                     widget.controller.value = TextEditingValue(
                       text: newValue,
-                      selection: cursorPosition,
+                      selection: currentSelection,
                     );
                   }
                   if (widget.onChanged != null) {

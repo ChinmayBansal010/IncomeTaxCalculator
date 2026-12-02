@@ -6093,6 +6093,9 @@ class _ItaxPageState extends State<ItaxPage>
             grossStyle: formlastrowStyle,
           );
 
+          sheet.getRangeByName("${columns[end]}10").columnWidth = 15;
+          sheet.getRangeByName("${columns[end]}36").numberFormat = '0';
+
           end += 1;
         }
       }
