@@ -6093,7 +6093,7 @@ class _ItaxPageState extends State<ItaxPage>
             grossStyle: formlastrowStyle,
           );
 
-          sheet.getRangeByName("${columns[end]}10").columnWidth = 15;
+          sheet.getRangeByName("${columns[end]}10").columnWidth = 10;
           sheet.getRangeByName("${columns[end]}36").numberFormat = '0';
 
           end += 1;
@@ -7294,8 +7294,12 @@ class _ItaxPageState extends State<ItaxPage>
       sheet.getRangeByName("C4").setValue("Conveyance, Contingency & Uniform Exempted");
       sheet.getRangeByName("C5").setValue("Previous Employer Income");
       sheet.getRangeByName("C6").setValue("Gross Total Income");
+      sheet.getRangeByName("C6").cellStyle = commontextStyleBold;
+      sheet.getRangeByName("C6").rowHeight = 17.40;
       sheet.getRangeByName("C7").setValue("U/S 80CCD (2)");
       sheet.getRangeByName("C8").setValue("Taxable Income");
+      sheet.getRangeByName("C8").cellStyle = commontextStyleBold;
+      sheet.getRangeByName("C8").rowHeight = 17.40;
       sheet.getRangeByName("C9").setValue("Standard deduction");
       sheet.getRangeByName("C10").setValue("Other");
       sheet.getRangeByName("C11").setValue("Total Taxable Income (Round off)");
@@ -7670,7 +7674,7 @@ class _ItaxPageState extends State<ItaxPage>
           varEp,
           varPrevinc: varPrevinc,
           varPrevtax: varPrevtax);
-      List<int> excludedNumbers = [3, 11, 20, 22, 24, 25, 26, 29, 31, 32];
+      List<int> excludedNumbers = [3, 6, 8, 11, 20, 22, 24, 25, 26, 29, 31, 32];
       for (int i = 3; i <= 32; i++) {
         xls.Range rangeValue = sheet.getRangeByName("G$i");
         xls.Range rangeNum = sheet.getRangeByName("B$i");
