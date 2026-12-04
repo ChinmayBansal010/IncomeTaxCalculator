@@ -343,6 +343,18 @@ class MainUpdatePageState extends State<MainUpdatePage> with SingleTickerProvide
       );
       return;
     }
+    if (dortController.text.trim().isEmpty) {
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Text("Error"),
+          content: const Text("Date of Retirement cannot be blank."),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text("OK"))],
+        ),
+      );
+      return;
+    }
 
     final dateCheckMap = {
       'Date of Birth': dobController.text,
