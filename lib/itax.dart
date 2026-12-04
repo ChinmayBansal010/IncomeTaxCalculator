@@ -50,6 +50,7 @@ class _ItaxPageState extends State<ItaxPage>
   late AnimationController _animationController;
 
   bool toLoad = false;
+  bool _isExporting = false;
   int globalNitpi = 0;
   Map<String?, dynamic> mainpgData = {};
 
@@ -1510,10 +1511,8 @@ class _ItaxPageState extends State<ItaxPage>
     bool? isExportAll = false,
     bool downloadFile = true,
   }) async {
-    if (toLoad) return;
-    setState(() {
-      toLoad = true;
-    });
+    if (_isExporting) return;
+    _isExporting = true;
     try {
       await _processAndExportSingleEmployee(
         biometricId: biometricId ?? '',
@@ -1539,11 +1538,7 @@ class _ItaxPageState extends State<ItaxPage>
         );
       }
     } finally {
-      if (mounted) {
-        setState(() {
-          toLoad = false;
-        });
-      }
+      _isExporting = false;
     }
   }
 
@@ -7864,10 +7859,8 @@ class _ItaxPageState extends State<ItaxPage>
   }
 
   Future<void> exportAll([ExportAllMode mode = ExportAllMode.defaultId]) async {
-    if (toLoad) return;
-    setState(() {
-      toLoad = true;
-    });
+    if (_isExporting) return;
+    _isExporting = true;
 
     String operationName = "Export All";
     if (mode == ExportAllMode.pan) {
@@ -8030,11 +8023,7 @@ class _ItaxPageState extends State<ItaxPage>
         );
       }
     } finally {
-      if (mounted) {
-        setState(() {
-          toLoad = false;
-        });
-      }
+      _isExporting = false;
     }
   }
 }

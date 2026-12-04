@@ -711,8 +711,9 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
           "Are you sure you want to generate and export the tax data?",
           Icons.file_download_rounded,
         );
-        if (confirm == true) {
-          createExcel(context);
+        if (confirm == true && mounted) {
+          final navCtx = context;
+          createExcel(navCtx);
         }
         return;
       case "ARREAR - CALC":
