@@ -1550,22 +1550,29 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
                             ...visibleColumns.map(
                                   (column) {
                                 final isNetSalary = column.key == 'netsalary';
+                                final isExcessTax = row.label == 'FEB' && column.key == 'incometax' && _toInt(preview.itaxNew['ep']) > 0;
+                                final displayValue = isExcessTax ? _toInt(preview.itaxNew['ep']) : (row.values[column.key] ?? 0);
+
                                 return DataCell(
                                   Container(
                                     width: 100,
+                                    height: double.infinity,
                                     alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: isExcessTax ? const Color(0xFFEF4444) : null,
+                                    ),
                                     child: Text(
-                                      _numberFormat.format(
-                                        row.values[column.key] ?? 0,
-                                      ),
+                                      _numberFormat.format(displayValue),
                                       textAlign: TextAlign.center,
                                       style: cellStyle.copyWith(
-                                        color: isNetSalary
+                                        color: isExcessTax
+                                            ? Colors.white
+                                            : isNetSalary
                                             ? const Color(0xFF059669)
                                             : isTotalRow
                                             ? const Color(0xFF1E3A8A)
                                             : const Color(0xFF0F172A),
-                                        fontWeight: isNetSalary || isTotalRow
+                                        fontWeight: isExcessTax || isNetSalary || isTotalRow
                                             ? FontWeight.w900
                                             : FontWeight.w600,
                                         fontSize: isNetSalary ? 14 : 13,
