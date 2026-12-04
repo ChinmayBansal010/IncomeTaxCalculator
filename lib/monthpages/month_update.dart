@@ -210,7 +210,12 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
     daext3Controller.text = monthData['daext3']?.toString() ?? '';
     daext4Controller.text = monthData['daext4']?.toString() ?? '';
     grossController.text = monthData['gross']?.toString() ?? '';
-    incometaxController.text = monthData['incometax']?.toString() ?? '';
+    if (isRetirementMonth) {
+      incometaxController.text = '0';
+      monthData['incometax'] = '0';
+    } else {
+      incometaxController.text = monthData['incometax']?.toString() ?? '';
+    }
     gisController.text = monthData['gis']?.toString() ?? '';
     gpfController.text = monthData['gpf']?.toString() ?? '';
     npsController.text = monthData['nps']?.toString() ?? '';
@@ -891,6 +896,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
 
   Future<void> fetchMonthData() async {
     try {
+      await fetchRetierment();
       DatabaseReference monthRef = _dbRef
           .child(sharedData.userPlace)
           .child('monthdata')
@@ -1277,6 +1283,27 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
   }
 
   void _onFieldChanged(String key, String value) {
+    if (key == 'incometax' && isRetirementMonth) {
+      if (value.trim().isNotEmpty && value.trim() != '0') {
+        incometaxController.text = '0';
+        monthData['incometax'] = '0';
+        showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            title: const Text("Restricted Field"),
+            content: Text("Income Tax entry is not allowed for the employee's retirement month (${widget.longMonth})."),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text("OK"),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
+    }
     setState(() {
       monthData[key] = value;
     });
@@ -1539,7 +1566,40 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                           Builder(
                             builder: (context) {
                               final deductionSpecs = [
-                                _FormFieldSpec(fieldKey: 'incometax', controller: incometaxController, widget: AnimatedInputField(key: const ValueKey('field_incometax'), label: "INCOME TAX", controller: incometaxController, icon: Icons.request_quote_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('incometax'), onChanged: (val) => _onFieldChanged('incometax', val))),
+                                _FormFieldSpec(
+                                  fieldKey: 'incometax',
+                                  controller: incometaxController,
+                                  widget: AnimatedInputField(
+                                    key: const ValueKey('field_incometax'),
+                                    label: isRetirementMonth ? "INCOME TAX (RETIREMENT MONTH)" : "INCOME TAX",
+                                    controller: incometaxController,
+                                    icon: Icons.request_quote_rounded,
+                                    keyboardType: TextInputType.number,
+                                    readOnly: isRetirementMonth,
+                                    focusNode: _getFocusNode('incometax'),
+                                    onTap: isRetirementMonth
+                                        ? () {
+                                            showDialog(
+                                              context: context,
+                                              builder: (ctx) => AlertDialog(
+                                                shape: RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(16)),
+                                                title: const Text("Restricted Field"),
+                                                content: Text(
+                                                    "Income Tax entry is not allowed for the employee's retirement month (${widget.longMonth})."),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () => Navigator.pop(ctx),
+                                                    child: const Text("OK"),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          }
+                                        : null,
+                                    onChanged: (val) => _onFieldChanged('incometax', val),
+                                  ),
+                                ),
                                 _FormFieldSpec(fieldKey: 'gis', controller: gisController, widget: AnimatedInputField(key: const ValueKey('field_gis'), label: "GIS", controller: gisController, icon: Icons.security_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('gis'), onChanged: (val) => _onFieldChanged('gis', val))),
                                 _FormFieldSpec(fieldKey: 'slf', controller: slfController, widget: AnimatedInputField(key: const ValueKey('field_slf'), label: "SLF", controller: slfController, icon: Icons.savings_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('slf'), onChanged: (val) => _onFieldChanged('slf', val))),
                                 _FormFieldSpec(fieldKey: 'society', controller: societyController, widget: AnimatedInputField(key: const ValueKey('field_society'), label: "SOCIETY", controller: societyController, icon: Icons.groups_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('society'), onChanged: (val) => _onFieldChanged('society', val))),
@@ -2081,7 +2141,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
         }
       });
 
-      if (month == 'feb') {
+      if (month == 'feb' || isRetirementMonthForMonth(month)) {
         monthData['incometax'] = '0';
         if (month == widget.shortMonth) incometaxController.text = '0';
       }
@@ -2330,6 +2390,21 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
     final year = (m == 1 || m == 2) ? fyStartYear + 1 : fyStartYear;
     return DateTime(year, m, 1);
   }
+
+  bool isRetirementMonthForMonth(String shortMonth) {
+    if (dRetierment.trim().isEmpty) return false;
+    final retirementDate = parseDateDDMMYYYY(dRetierment);
+    if (retirementDate == null) return false;
+
+    final years = sharedData.ccurrentYear.split("-");
+    final startYear = int.tryParse(years[0]) ?? DateTime.now().year;
+    final monthDate = getMonthDate(shortMonth, startYear);
+
+    return retirementDate.year == monthDate.year &&
+           retirementDate.month == monthDate.month;
+  }
+
+  bool get isRetirementMonth => isRetirementMonthForMonth(widget.shortMonth);
 }
 
 class AnimatedInputField extends StatefulWidget {

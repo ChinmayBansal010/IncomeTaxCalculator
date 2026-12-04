@@ -5,6 +5,7 @@ import 'package:incometax/arrear/arrear_save.dart';
 import 'package:incometax/monthpages/month_update.dart';
 import 'package:incometax/itax.dart';
 import 'package:incometax/shared.dart';
+import 'package:incometax/date_utils.dart';
 
 class EcrPreviewPage extends StatefulWidget {
   final String biometricId;
@@ -1668,9 +1669,10 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
                             ...visibleColumns.map(
                                   (column) {
                                 final isNetSalary = column.key == 'netsalary';
+                                final targetPeriodLabel = (_getRetirementMonthShort(preview.mainData) ?? 'feb').toUpperCase();
                                 final activeTaxMap = preview.isOldMode ? preview.itaxOld : preview.itaxNew;
                                 final excessVal = _toInt(activeTaxMap['ep']);
-                                final isExcessTax = row.label == 'FEB' && column.key == 'incometax' && excessVal > 0;
+                                final isExcessTax = row.label == targetPeriodLabel && column.key == 'incometax' && excessVal > 0;
                                 final displayValue = isExcessTax ? excessVal : (row.values[column.key] ?? 0);
 
                                 return DataCell(
@@ -2034,6 +2036,31 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
   }
 }
 
+String? _getRetirementMonthShort(Map<String, dynamic> mainData) {
+  final dortStr = mainData['dort']?.toString().trim() ?? '';
+  if (dortStr.isEmpty) return null;
+  final retirementDate = parseDateDDMMYYYY(dortStr);
+  if (retirementDate == null) return null;
+
+  final years = sharedData.ccurrentYear.split("-");
+  final startYear = int.tryParse(years[0]) ?? DateTime.now().year;
+
+  const monthMap = {
+    'mar': 3, 'apr': 4, 'may': 5, 'jun': 6, 'jul': 7, 'aug': 8,
+    'sept': 9, 'oct': 10, 'nov': 11, 'dec': 12, 'jan': 1, 'feb': 2,
+  };
+
+  for (final entry in monthMap.entries) {
+    final m = entry.value;
+    final year = (m == 1 || m == 2) ? startYear + 1 : startYear;
+    if (retirementDate.year == year && retirementDate.month == m) {
+      return entry.key;
+    }
+  }
+
+  return null;
+}
+
 _EcrPreviewData _buildPreviewData({
   required Map<String, dynamic> mainData,
   required Map<String, Map<String, dynamic>> monthData,
@@ -2046,43 +2073,44 @@ _EcrPreviewData _buildPreviewData({
 }) {
   final activeTaxMap = isOldMode ? itaxOld : itaxNew;
   final februaryEcrTax = _toInt(activeTaxMap['nitpi']);
+  final targetMonth = _getRetirementMonthShort(mainData) ?? 'feb';
 
   final marRow = _buildMonthRow('MAR', monthData['mar'] ?? {},
-      februaryEcrTax: februaryEcrTax, isFebruary: false);
+      februaryEcrTax: februaryEcrTax, isEcrTaxTarget: targetMonth == 'mar');
   final aprRow = _buildMonthRow('APR', monthData['apr'] ?? {},
-      februaryEcrTax: februaryEcrTax, isFebruary: false);
+      februaryEcrTax: februaryEcrTax, isEcrTaxTarget: targetMonth == 'apr');
   final mayRow = _buildMonthRow('MAY', monthData['may'] ?? {},
-      februaryEcrTax: februaryEcrTax, isFebruary: false);
+      februaryEcrTax: februaryEcrTax, isEcrTaxTarget: targetMonth == 'may');
   final arrearQ1Row = _buildArrearRow('ARREAR Q1', arrearData, 0);
   final qtr1Row =
   _sumRows('QTR - 1 TOTAL', [marRow, aprRow, mayRow, arrearQ1Row]);
 
   final junRow = _buildMonthRow('JUN', monthData['jun'] ?? {},
-      februaryEcrTax: februaryEcrTax, isFebruary: false);
+      februaryEcrTax: februaryEcrTax, isEcrTaxTarget: targetMonth == 'jun');
   final julRow = _buildMonthRow('JUL', monthData['jul'] ?? {},
-      februaryEcrTax: februaryEcrTax, isFebruary: false);
+      februaryEcrTax: februaryEcrTax, isEcrTaxTarget: targetMonth == 'jul');
   final augRow = _buildMonthRow('AUG', monthData['aug'] ?? {},
-      februaryEcrTax: februaryEcrTax, isFebruary: false);
+      februaryEcrTax: februaryEcrTax, isEcrTaxTarget: targetMonth == 'aug');
   final arrearQ2Row = _buildArrearRow('ARREAR Q2', arrearData, 1);
   final qtr2Row =
   _sumRows('QTR - 2 TOTAL', [junRow, julRow, augRow, arrearQ2Row]);
 
   final septRow = _buildMonthRow('SEPT', monthData['sept'] ?? {},
-      februaryEcrTax: februaryEcrTax, isFebruary: false);
+      februaryEcrTax: februaryEcrTax, isEcrTaxTarget: targetMonth == 'sept');
   final octRow = _buildMonthRow('OCT', monthData['oct'] ?? {},
-      februaryEcrTax: februaryEcrTax, isFebruary: false);
+      februaryEcrTax: februaryEcrTax, isEcrTaxTarget: targetMonth == 'oct');
   final novRow = _buildMonthRow('NOV', monthData['nov'] ?? {},
-      februaryEcrTax: februaryEcrTax, isFebruary: false);
+      februaryEcrTax: februaryEcrTax, isEcrTaxTarget: targetMonth == 'nov');
   final arrearQ3Row = _buildArrearRow('ARREAR Q3', arrearData, 2);
   final qtr3Row =
   _sumRows('QTR - 3 TOTAL', [septRow, octRow, novRow, arrearQ3Row]);
 
   final decRow = _buildMonthRow('DEC', monthData['dec'] ?? {},
-      februaryEcrTax: februaryEcrTax, isFebruary: false);
+      februaryEcrTax: februaryEcrTax, isEcrTaxTarget: targetMonth == 'dec');
   final janRow = _buildMonthRow('JAN', monthData['jan'] ?? {},
-      februaryEcrTax: februaryEcrTax, isFebruary: false);
+      februaryEcrTax: februaryEcrTax, isEcrTaxTarget: targetMonth == 'jan');
   final febRow = _buildMonthRow('FEB', monthData['feb'] ?? {},
-      februaryEcrTax: februaryEcrTax, isFebruary: true);
+      februaryEcrTax: februaryEcrTax, isEcrTaxTarget: targetMonth == 'feb');
   final arrearQ4Row = _buildArrearRow('ARREAR Q4', arrearData, 3);
   final tutionRow = _buildTutionRow(arrearData);
   final bonusRow = _buildBonusRow(arrearData);
@@ -2144,7 +2172,7 @@ _EcrRow _buildMonthRow(
     String label,
     Map<String, dynamic> monthValues, {
       required int februaryEcrTax,
-      required bool isFebruary,
+      required bool isEcrTaxTarget,
     }) {
   final values = _emptyValueMap();
 
@@ -2167,14 +2195,14 @@ _EcrRow _buildMonthRow(
     values[column.key] = monthKey == null ? 0 : _toInt(monthValues[monthKey]);
   }
 
-  int oldFebTax = _toInt(monthValues['incometax']);
+  int oldTaxInMonth = _toInt(monthValues['incometax']);
   int totalDed = _toInt(monthValues['totalded']);
   int netSalary = _toInt(monthValues['netsalary']);
 
-  if (isFebruary) {
+  if (isEcrTaxTarget) {
     values['incometax'] = februaryEcrTax;
-    totalDed = totalDed - oldFebTax + februaryEcrTax;
-    netSalary = netSalary + oldFebTax - februaryEcrTax;
+    totalDed = totalDed - oldTaxInMonth + februaryEcrTax;
+    netSalary = netSalary + oldTaxInMonth - februaryEcrTax;
   }
 
   values['totalded'] = totalDed;
