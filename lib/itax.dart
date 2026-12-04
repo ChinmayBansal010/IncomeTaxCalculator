@@ -1453,17 +1453,14 @@ class _ItaxPageState extends State<ItaxPage>
     return workbook;
   }
 
-  Future<void> createExcel({
-    String? biometricId,
+  Future<void> _processAndExportSingleEmployee({
+    required String biometricId,
     bool? isPan = false,
     ExportAllMode? exportMode,
     bool? isExportAll = false,
     bool downloadFile = true,
   }) async {
-    setState(() {
-      toLoad = true;
-    });
-    final selectedId = (biometricId == null || biometricId.isEmpty)
+    final selectedId = (biometricId.isEmpty)
         ? biometricIdController.text
         : biometricId;
 
@@ -1498,15 +1495,56 @@ class _ItaxPageState extends State<ItaxPage>
         final String fileName = '$path/$name.xlsx';
         final File file = File(fileName);
         await file.writeAsBytes(bytes, flush: true);
-        if (!isExportAll!) {
+        if (isExportAll != true) {
           OpenFile.open(fileName);
         }
       }
     }
     workbook.dispose();
+  }
+
+  Future<void> createExcel({
+    String? biometricId,
+    bool? isPan = false,
+    ExportAllMode? exportMode,
+    bool? isExportAll = false,
+    bool downloadFile = true,
+  }) async {
+    if (toLoad) return;
     setState(() {
-      toLoad = false;
+      toLoad = true;
     });
+    try {
+      await _processAndExportSingleEmployee(
+        biometricId: biometricId ?? '',
+        isPan: isPan,
+        exportMode: exportMode,
+        isExportAll: isExportAll,
+        downloadFile: downloadFile,
+      );
+    } catch (error) {
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text("Error"),
+            content: Text("Failed: \n$error"),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text("OK"),
+              ),
+            ],
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          toLoad = false;
+        });
+      }
+    }
   }
 
   Future<void> _itaxformPage(
@@ -7851,7 +7889,7 @@ class _ItaxPageState extends State<ItaxPage>
       bool download = (mode != ExportAllMode.runOnly);
 
       for (int i = startIndex; i < biometricIds.length; i++) {
-        await createExcel(
+        await _processAndExportSingleEmployee(
           biometricId: biometricIds[i],
           exportMode: mode,
           isExportAll: true,
@@ -7871,7 +7909,7 @@ class _ItaxPageState extends State<ItaxPage>
                   Text("Success"),
                 ],
               ),
-              content: const Text("Export All Process Completed Successfully!"),
+              content: const Text("Process Completed Successfully!"),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
