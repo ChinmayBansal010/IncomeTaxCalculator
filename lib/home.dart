@@ -712,7 +712,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
           Icons.file_download_rounded,
         );
         if (confirm == true) {
-          _executeExport(createExcel);
+          createExcel(context);
         }
         return;
       case "ARREAR - CALC":

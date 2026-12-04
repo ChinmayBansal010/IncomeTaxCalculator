@@ -7869,6 +7869,19 @@ class _ItaxPageState extends State<ItaxPage>
       toLoad = true;
     });
 
+    String operationName = "Export All";
+    if (mode == ExportAllMode.pan) {
+      operationName = "Export All (PAN)";
+    } else if (mode == ExportAllMode.name) {
+      operationName = "Export All (NAME)";
+    } else if (mode == ExportAllMode.runOnly) {
+      operationName = "Run Only";
+    }
+
+    ValueNotifier<int> completed = ValueNotifier(0);
+    ValueNotifier<String> currentName = ValueNotifier('');
+    BuildContext? dialogCtx;
+
     try {
       var sortedEntries = filteredData.entries.toList()
         ..sort((a, b) {
@@ -7886,41 +7899,121 @@ class _ItaxPageState extends State<ItaxPage>
           ? biometricIds.indexOf(inputId)
           : 0;
 
+      int totalCount = biometricIds.length - startIndex;
+      ValueNotifier<int> total = ValueNotifier(totalCount);
+
+      if (mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (ctx) {
+            dialogCtx = ctx;
+            return PopScope(
+              canPop: false,
+              child: AlertDialog(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                title: Row(
+                  children: [
+                    const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 3)),
+                    const SizedBox(width: 16),
+                    Text("Processing $operationName"),
+                  ],
+                ),
+                content: ValueListenableBuilder<int>(
+                  valueListenable: completed,
+                  builder: (context, compVal, _) {
+                    return ValueListenableBuilder<int>(
+                      valueListenable: total,
+                      builder: (context, totalVal, _) {
+                        double progress = totalVal > 0 ? compVal / totalVal : 0.0;
+                        String percent = (progress * 100).toStringAsFixed(1);
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text("Operation: $operationName", style: const TextStyle(fontWeight: FontWeight.bold)),
+                            const SizedBox(height: 12),
+                            LinearProgressIndicator(value: progress, minHeight: 8, borderRadius: BorderRadius.circular(4)),
+                            const SizedBox(height: 12),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text("$compVal / $totalVal Processed"),
+                                Text("$percent%"),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            ValueListenableBuilder<String>(
+                              valueListenable: currentName,
+                              builder: (context, nameVal, _) {
+                                return Text(
+                                  nameVal.isNotEmpty ? "Current: $nameVal" : "",
+                                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                );
+                              },
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            );
+          },
+        );
+      }
+
       bool download = (mode != ExportAllMode.runOnly);
+      int processedCount = 0;
 
       for (int i = startIndex; i < biometricIds.length; i++) {
+        String key = biometricIds[i];
+        String empName = biometricData[key]?['name'] ?? biometricIds[i];
+        currentName.value = "$empName (ID: $key)";
+
         await _processAndExportSingleEmployee(
           biometricId: biometricIds[i],
           exportMode: mode,
           isExportAll: true,
           downloadFile: download,
         );
+
+        processedCount++;
+        completed.value = processedCount;
+      }
+
+      if (dialogCtx != null && dialogCtx!.mounted) {
+        Navigator.of(dialogCtx!).pop();
       }
 
       if (mounted) {
-        if (mode == ExportAllMode.runOnly) {
-          showDialog(
-            context: context,
-            builder: (ctx) => AlertDialog(
-              title: const Row(
-                children: [
-                  Icon(Icons.check_circle_rounded, color: Color(0xFF059669), size: 24),
-                  SizedBox(width: 8),
-                  Text("Success"),
-                ],
-              ),
-              content: const Text("Process Completed Successfully!"),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text("OK"),
-                ),
+        showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Row(
+              children: [
+                Icon(Icons.check_circle_rounded, color: Color(0xFF059669), size: 24),
+                SizedBox(width: 8),
+                Text("Success"),
               ],
             ),
-          );
-        }
+            content: const Text("Process Completed Successfully!"),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text("OK"),
+              ),
+            ],
+          ),
+        );
       }
     } catch (error) {
+      if (dialogCtx != null && dialogCtx!.mounted) {
+        Navigator.of(dialogCtx!).pop();
+      }
       if (mounted) {
         showDialog(
           context: context,
