@@ -31,6 +31,15 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
   bool _isSummaryStripExpanded = false;
   bool _isEmployeeSnapshotExpanded = false;
 
+  bool _isOldMode = false;
+  Map<String, dynamic> _mainData = {};
+  Map<String, Map<String, dynamic>> _monthData = {};
+  Map<String, dynamic> _arrearData = {};
+  Map<String, dynamic> _dedData = {};
+  Map<String, dynamic> _itfData = {};
+  Map<String, dynamic> _itaxNew = {};
+  Map<String, dynamic> _itaxOld = {};
+
   @override
   void initState() {
     super.initState();
@@ -41,6 +50,105 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
   void dispose() {
     _matrixScrollController.dispose();
     super.dispose();
+  }
+
+  void _switchRegimeMode(bool isOld) {
+    if (_mainData.isEmpty) return;
+    setState(() {
+      _isOldMode = isOld;
+      _previewData = _buildPreviewData(
+        mainData: _mainData,
+        monthData: _monthData,
+        arrearData: _arrearData,
+        dedData: _dedData,
+        itfData: _itfData,
+        itaxNew: _itaxNew,
+        itaxOld: _itaxOld,
+        isOldMode: isOld,
+      );
+    });
+  }
+
+  Widget _buildRegimeToggle() {
+    final isOld = _isOldMode;
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE2E8F0),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFF94A3B8), width: 1.5),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildToggleBtn(
+            label: "NEW",
+            isSelected: !isOld,
+            onTap: () {
+              if (_isOldMode) {
+                _switchRegimeMode(false);
+              }
+            },
+          ),
+          _buildToggleBtn(
+            label: "OLD",
+            isSelected: isOld,
+            onTap: () {
+              if (!_isOldMode) {
+                _switchRegimeMode(true);
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildToggleBtn({
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(9),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF2563EB) : Colors.transparent,
+          borderRadius: BorderRadius.circular(9),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFF2563EB).withValues(alpha: 0.3),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  )
+                ]
+              : [],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (isSelected)
+              const Padding(
+                padding: EdgeInsets.only(right: 4),
+                child: Icon(Icons.check_circle_rounded, color: Colors.white, size: 14),
+              ),
+            Text(
+              label,
+              style: TextStyle(
+                color: isSelected ? Colors.white : const Color(0xFF475569),
+                fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
+                fontSize: 12,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _loadPreview() async {
@@ -82,6 +190,14 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
             _snapshotMap(allMonthData[month]?[widget.biometricId]);
       }
 
+      _mainData = mainData;
+      _monthData = monthData;
+      _arrearData = arrearData;
+      _dedData = dedData;
+      _itfData = itfData;
+      _itaxNew = itaxNew;
+      _itaxOld = itaxOld;
+
       final previewData = _buildPreviewData(
         mainData: mainData,
         monthData: monthData,
@@ -90,6 +206,7 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
         itfData: itfData,
         itaxNew: itaxNew,
         itaxOld: itaxOld,
+        isOldMode: _isOldMode,
       );
 
       if (!mounted) {
@@ -1385,6 +1502,7 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
       subtitle: '',
       icon: Icons.table_view_rounded,
       accent: const Color(0xFF0EA5E9),
+      trailing: _buildRegimeToggle(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1550,8 +1668,10 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
                             ...visibleColumns.map(
                                   (column) {
                                 final isNetSalary = column.key == 'netsalary';
-                                final isExcessTax = row.label == 'FEB' && column.key == 'incometax' && _toInt(preview.itaxNew['ep']) > 0;
-                                final displayValue = isExcessTax ? _toInt(preview.itaxNew['ep']) : (row.values[column.key] ?? 0);
+                                final activeTaxMap = preview.isOldMode ? preview.itaxOld : preview.itaxNew;
+                                final excessVal = _toInt(activeTaxMap['ep']);
+                                final isExcessTax = row.label == 'FEB' && column.key == 'incometax' && excessVal > 0;
+                                final displayValue = isExcessTax ? excessVal : (row.values[column.key] ?? 0);
 
                                 return DataCell(
                                   Container(
@@ -1602,6 +1722,7 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
     required IconData icon,
     required Color accent,
     required Widget child,
+    Widget? trailing,
     bool isCollapsible = false,
     bool isExpanded = true,
     VoidCallback? onToggleExpand,
@@ -1710,6 +1831,10 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
                           ],
                         ),
                       ),
+                      if (trailing != null) ...[
+                        SizedBox(width: isMobile ? 6 : 12),
+                        trailing,
+                      ],
                       if (isCollapsible) ...[
                         SizedBox(width: isMobile ? 8 : 12),
                         Container(
@@ -1917,8 +2042,10 @@ _EcrPreviewData _buildPreviewData({
   required Map<String, dynamic> itfData,
   required Map<String, dynamic> itaxNew,
   required Map<String, dynamic> itaxOld,
+  bool isOldMode = false,
 }) {
-  final februaryEcrTax = _toInt(itaxNew['nitpi']);
+  final activeTaxMap = isOldMode ? itaxOld : itaxNew;
+  final februaryEcrTax = _toInt(activeTaxMap['nitpi']);
 
   final marRow = _buildMonthRow('MAR', monthData['mar'] ?? {},
       februaryEcrTax: februaryEcrTax, isFebruary: false);
@@ -1975,6 +2102,7 @@ _EcrPreviewData _buildPreviewData({
     itfData: itfData,
     itaxNew: itaxNew,
     itaxOld: itaxOld,
+    isOldMode: isOldMode,
     rows: [
       marRow,
       aprRow,
@@ -2816,6 +2944,7 @@ class _EcrPreviewData {
   final int totalDeduction;
   final int netSalary;
   final int februaryEcrTax;
+  final bool isOldMode;
   final _TaxSheetDetail newSheetDetail;
   final _TaxSheetDetail oldSheetDetail;
 
@@ -2831,6 +2960,7 @@ class _EcrPreviewData {
     required this.totalDeduction,
     required this.netSalary,
     required this.februaryEcrTax,
+    this.isOldMode = false,
     required this.newSheetDetail,
     required this.oldSheetDetail,
   });
