@@ -701,7 +701,7 @@ class _MainAddPageState extends State<MainAddPage> with SingleTickerProviderStat
                                   "Identity & Personal Information",
                                   Icons.person_rounded,
                                   _buildMobileItems([
-                                    AnimatedInputField(label: "BIOMETRIC ID", controller: biometricIdController, icon: Icons.fingerprint_rounded),
+                                    AnimatedInputField(label: "BIOMETRIC ID *", controller: biometricIdController, icon: Icons.fingerprint_rounded),
                                     AnimatedInputField(label: "NAME", controller: nameController, icon: Icons.person_outline_rounded),
                                     [
                                       AnimatedDropdownField(
@@ -717,7 +717,7 @@ class _MainAddPageState extends State<MainAddPage> with SingleTickerProviderStat
                                         icon: Icons.people_alt_rounded,
                                       ),
                                     ],
-                                    AnimatedInputField(label: "DATE OF BIRTH", controller: dobController, icon: Icons.cake_rounded, keyboardType: TextInputType.number, inputFormatters: [DateInputFormatter()]),
+                                    AnimatedInputField(label: "DATE OF BIRTH *", controller: dobController, icon: Icons.cake_rounded, keyboardType: TextInputType.number, inputFormatters: [DateInputFormatter()]),
                                     AnimatedInputField(label: "DATE OF DEATH", controller: dodController, icon: Icons.event_busy_rounded, keyboardType: TextInputType.number, inputFormatters: [DateInputFormatter()]),
                                     [
                                       AnimatedDropdownField(label: "BLOOD GROUP", currentValue: bloodGroupController, items: const ['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], icon: Icons.bloodtype_rounded, onChanged: (v) => setState(() => bloodGroupController = v)),
@@ -754,7 +754,7 @@ class _MainAddPageState extends State<MainAddPage> with SingleTickerProviderStat
                                       AnimatedInputField(label: "SPECIFY OTHER EMPLOYEE TYPE", controller: otherEmpTypeController, icon: Icons.work_outline_rounded),
                                     AnimatedDropdownField(label: "CATEGORY", currentValue: categoryController, items: const ['', 'GENERAL', 'SC', 'ST', 'OBC'], icon: Icons.category_rounded, onChanged: (v) => setState(() => categoryController = v)),
                                     AnimatedInputField(label: "DATE OF APPOINTMENT", controller: doaController, icon: Icons.event_available_rounded, keyboardType: TextInputType.number, inputFormatters: [DateInputFormatter()]),
-                                    AnimatedInputField(label: "DATE OF RETIREMENT", controller: dortController, icon: Icons.event_busy_rounded, keyboardType: TextInputType.number, inputFormatters: [DateInputFormatter()]),
+                                    AnimatedInputField(label: "DATE OF RETIREMENT *", controller: dortController, icon: Icons.event_busy_rounded, keyboardType: TextInputType.number, inputFormatters: [DateInputFormatter()]),
                                     AnimatedInputField(label: "DATE OF JOINING OFFICE", controller: dojoController, icon: Icons.login_rounded, keyboardType: TextInputType.number, inputFormatters: [DateInputFormatter()]),
                                     AnimatedInputField(label: "DATE OF RESIGNATION", controller: dornController, icon: Icons.logout_rounded, keyboardType: TextInputType.number, inputFormatters: [DateInputFormatter()]),
                                     AnimatedInputField(label: "DATE OF TRANSFER", controller: dotController, icon: Icons.event_rounded, keyboardType: TextInputType.number, inputFormatters: [DateInputFormatter()], onChanged: (_) => setState(() {})),
@@ -1100,15 +1100,24 @@ class _AnimatedInputFieldState extends State<AnimatedInputField> {
           children: [
             Padding(
               padding: EdgeInsets.only(left: 4, bottom: isMobile ? 3 : 8),
-              child: Text(
-                widget.label,
+              child: RichText(
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: isMobile ? 11 : 13,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF475569),
-                  letterSpacing: 0.5,
+                text: TextSpan(
+                  text: widget.label.endsWith(' *') ? widget.label.substring(0, widget.label.length - 2) : widget.label,
+                  style: TextStyle(
+                    fontSize: isMobile ? 11 : 13,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF475569),
+                    letterSpacing: 0.5,
+                  ),
+                  children: [
+                    if (widget.label.endsWith(' *'))
+                      const TextSpan(
+                        text: ' *',
+                        style: TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.w900),
+                      ),
+                  ],
                 ),
               ),
             ),
