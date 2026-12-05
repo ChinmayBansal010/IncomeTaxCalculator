@@ -240,7 +240,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                   ),
                 ),
                 const SizedBox(height: 4),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -264,7 +266,6 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
