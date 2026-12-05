@@ -299,6 +299,7 @@ Future<void> createExcel([BuildContext? context]) async {
 
     final dCtx = dialogCtx;
     if (dCtx != null) {
+      // ignore: use_build_context_synchronously
       Navigator.pop(dCtx);
     }
 
@@ -319,6 +320,7 @@ Future<void> createExcel([BuildContext? context]) async {
     }
 
     if (capturedContext != null && capturedContext.mounted) {
+      // ignore: use_build_context_synchronously
       showDialog(
         context: capturedContext,
         builder: (ctx) => AlertDialog(
@@ -342,9 +344,11 @@ Future<void> createExcel([BuildContext? context]) async {
   } catch (e) {
     final dCtx = dialogCtx;
     if (dCtx != null) {
+      // ignore: use_build_context_synchronously
       Navigator.pop(dCtx);
     }
     if (capturedContext != null && capturedContext.mounted) {
+      // ignore: use_build_context_synchronously
       showDialog(
         context: capturedContext,
         builder: (ctx) => AlertDialog(
