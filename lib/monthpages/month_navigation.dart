@@ -1,6 +1,20 @@
 import 'package:flutter/material.dart';
 import 'month_update.dart';
 
+class MonthItem {
+  final String label;
+  final String short;
+  final IconData icon;
+  final Color color;
+
+  const MonthItem({
+    required this.label,
+    required this.short,
+    required this.icon,
+    required this.color,
+  });
+}
+
 class MonthNavigationPage extends StatefulWidget {
   final String biometricId;
 
@@ -10,22 +24,83 @@ class MonthNavigationPage extends StatefulWidget {
   State<MonthNavigationPage> createState() => _MonthNavigationPageState();
 }
 
-class _MonthNavigationPageState extends State<MonthNavigationPage> with SingleTickerProviderStateMixin {
+class _MonthNavigationPageState extends State<MonthNavigationPage>
+    with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
 
-  final List<Map<String, dynamic>> _monthsData = [
-    {'label': 'MARCH', 'short': 'mar', 'icon': Icons.local_florist_rounded, 'color': const Color(0xFF2563EB)},   // Spring bloom
-    {'label': 'APRIL', 'short': 'apr', 'icon': Icons.water_drop_rounded, 'color': const Color(0xFF059669)},      // Rainy vibe
-    {'label': 'MAY', 'short': 'may', 'icon': Icons.wb_sunny_rounded, 'color': const Color(0xFFD97706)},         // Summer starts
-    {'label': 'JUNE', 'short': 'jun', 'icon': Icons.beach_access_rounded, 'color': const Color(0xFF7C3AED)},    // Vacation season
-    {'label': 'JULY', 'short': 'jul', 'icon': Icons.thermostat_rounded, 'color': const Color(0xFFDC2626)},      // Peak heat, humanity melting
-    {'label': 'AUGUST', 'short': 'aug', 'icon': Icons.flag_rounded, 'color': const Color(0xFF0891B2)},          // Independence month in India
-    {'label': 'SEPTEMBER', 'short': 'sept', 'icon': Icons.school_rounded, 'color': const Color(0xFF4F46E5)},    // Academic mood returns
-    {'label': 'OCTOBER', 'short': 'oct', 'icon': Icons.celebration_rounded, 'color': const Color(0xFF0D9488)}, // Festival season
-    {'label': 'NOVEMBER', 'short': 'nov', 'icon': Icons.nights_stay_rounded, 'color': const Color(0xFFEA580C)}, // Cooler nights
-    {'label': 'DECEMBER', 'short': 'dec', 'icon': Icons.ac_unit_rounded, 'color': const Color(0xFFCA8A04)},     // Winter
-    {'label': 'JANUARY', 'short': 'jan', 'icon': Icons.restart_alt_rounded, 'color': const Color(0xFFE11D48)},  // New year, new lies
-    {'label': 'FEBRUARY', 'short': 'feb', 'icon': Icons.favorite_rounded, 'color': const Color(0xFF4F46E5)},    // Valentine's capitalism
+  final List<MonthItem> _monthsData = const [
+    MonthItem(
+      label: 'MARCH',
+      short: 'mar',
+      icon: Icons.local_florist_rounded,
+      color: Color(0xFF2563EB),
+    ), // Spring bloom
+    MonthItem(
+      label: 'APRIL',
+      short: 'apr',
+      icon: Icons.water_drop_rounded,
+      color: Color(0xFF059669),
+    ), // Rainy vibe
+    MonthItem(
+      label: 'MAY',
+      short: 'may',
+      icon: Icons.wb_sunny_rounded,
+      color: Color(0xFFD97706),
+    ), // Summer starts
+    MonthItem(
+      label: 'JUNE',
+      short: 'jun',
+      icon: Icons.beach_access_rounded,
+      color: Color(0xFF7C3AED),
+    ), // Vacation season
+    MonthItem(
+      label: 'JULY',
+      short: 'jul',
+      icon: Icons.thermostat_rounded,
+      color: Color(0xFFDC2626),
+    ), // Peak heat, humanity melting
+    MonthItem(
+      label: 'AUGUST',
+      short: 'aug',
+      icon: Icons.flag_rounded,
+      color: Color(0xFF0891B2),
+    ), // Independence month in India
+    MonthItem(
+      label: 'SEPTEMBER',
+      short: 'sept',
+      icon: Icons.school_rounded,
+      color: Color(0xFF4F46E5),
+    ), // Academic mood returns
+    MonthItem(
+      label: 'OCTOBER',
+      short: 'oct',
+      icon: Icons.celebration_rounded,
+      color: Color(0xFF0D9488),
+    ), // Festival season
+    MonthItem(
+      label: 'NOVEMBER',
+      short: 'nov',
+      icon: Icons.nights_stay_rounded,
+      color: Color(0xFFEA580C),
+    ), // Cooler nights
+    MonthItem(
+      label: 'DECEMBER',
+      short: 'dec',
+      icon: Icons.ac_unit_rounded,
+      color: Color(0xFFCA8A04),
+    ), // Winter
+    MonthItem(
+      label: 'JANUARY',
+      short: 'jan',
+      icon: Icons.restart_alt_rounded,
+      color: Color(0xFFE11D48),
+    ), // New year, new lies
+    MonthItem(
+      label: 'FEBRUARY',
+      short: 'feb',
+      icon: Icons.favorite_rounded,
+      color: Color(0xFF4F46E5),
+    ), // Valentine's capitalism
   ];
 
   @override
@@ -121,7 +196,8 @@ class _MonthNavigationPageState extends State<MonthNavigationPage> with SingleTi
               border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
             ),
             child: IconButton(
-              icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 22),
+              icon: const Icon(Icons.arrow_back_rounded,
+                  color: Colors.white, size: 22),
               onPressed: () => Navigator.pop(context),
               tooltip: 'Go Back',
             ),
@@ -134,8 +210,10 @@ class _MonthNavigationPageState extends State<MonthNavigationPage> with SingleTi
               border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
             ),
             child: IconButton(
-              icon: const Icon(Icons.home_rounded, color: Colors.white, size: 22),
-              onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+              icon:
+                  const Icon(Icons.home_rounded, color: Colors.white, size: 22),
+              onPressed: () =>
+                  Navigator.of(context).popUntil((route) => route.isFirst),
               tooltip: 'Home Dashboard',
             ),
           ),
@@ -157,7 +235,8 @@ class _MonthNavigationPageState extends State<MonthNavigationPage> with SingleTi
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
@@ -165,14 +244,18 @@ class _MonthNavigationPageState extends State<MonthNavigationPage> with SingleTi
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.fingerprint_rounded, color: Colors.white, size: 14),
+                          const Icon(Icons.fingerprint_rounded,
+                              color: Colors.white, size: 14),
                           const SizedBox(width: 6),
-                          Text(
-                            "ID: ${widget.biometricId}",
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                          Flexible(
+                            child: Text(
+                              "ID: ${widget.biometricId}",
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
@@ -212,9 +295,8 @@ class _MonthNavigationPageState extends State<MonthNavigationPage> with SingleTi
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 600;
 
-    final int crossAxisCount = screenWidth < 600
-        ? 2
-        : (screenWidth < 1000 ? 2 : 3);
+    final int crossAxisCount =
+        screenWidth < 600 ? 2 : (screenWidth < 1000 ? 2 : 3);
 
     return GridView.builder(
       padding: EdgeInsets.fromLTRB(
@@ -233,7 +315,7 @@ class _MonthNavigationPageState extends State<MonthNavigationPage> with SingleTi
       itemCount: _monthsData.length,
       itemBuilder: (context, index) {
         final month = _monthsData[index];
-        final delay = (index * 0.05).clamp(0.0, 1.0);
+        final double delay = (index * 0.05).clamp(0.0, 1.0);
 
         final slideAnimation = Tween<Offset>(
           begin: const Offset(0, 0.4),
@@ -260,17 +342,17 @@ class _MonthNavigationPageState extends State<MonthNavigationPage> with SingleTi
           child: FadeTransition(
             opacity: fadeAnimation,
             child: MonthActionTile(
-              label: month['label'],
-              icon: month['icon'],
-              color: month['color'],
+              label: month.label,
+              icon: month.icon,
+              color: month.color,
               onPressed: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (context) => MonthDataPage(
                       biometricId: widget.biometricId,
-                      shortMonth: month['short'],
-                      longMonth: month['label'],
+                      shortMonth: month.short,
+                      longMonth: month.label,
                     ),
                   ),
                 );
@@ -301,7 +383,8 @@ class MonthActionTile extends StatefulWidget {
   State<MonthActionTile> createState() => _MonthActionTileState();
 }
 
-class _MonthActionTileState extends State<MonthActionTile> with SingleTickerProviderStateMixin {
+class _MonthActionTileState extends State<MonthActionTile>
+    with SingleTickerProviderStateMixin {
   late AnimationController _hoverController;
   late Animation<double> _scaleAnimation;
   late Animation<double> _elevationAnimation;
@@ -329,6 +412,7 @@ class _MonthActionTileState extends State<MonthActionTile> with SingleTickerProv
   }
 
   void _onHoverChanged(bool isHovered) {
+    if (!mounted) return;
     setState(() => _isHovered = isHovered);
     if (isHovered) {
       _hoverController.forward();
@@ -366,14 +450,23 @@ class _MonthActionTileState extends State<MonthActionTile> with SingleTickerProv
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(isMobile ? 14 : 20),
                     border: Border.all(
-                      color: _isHovered ? widget.color.withValues(alpha: 0.4) : const Color(0xFFE2E8F0),
+                      color: _isHovered
+                          ? widget.color.withValues(alpha: 0.4)
+                          : const Color(0xFFE2E8F0),
                       width: _isHovered ? 2 : 1.5,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: widget.color.withValues(alpha: 0.05 + (0.1 * _elevationAnimation.value)),
-                        blurRadius: isMobile ? 6 : (10 + (10 * _elevationAnimation.value)),
-                        offset: Offset(0, isMobile ? 2 : (4 + (4 * _elevationAnimation.value))),
+                        color: widget.color.withValues(
+                            alpha: 0.05 + (0.1 * _elevationAnimation.value)),
+                        blurRadius: isMobile
+                            ? 6
+                            : (10 + (10 * _elevationAnimation.value)),
+                        offset: Offset(
+                            0,
+                            isMobile
+                                ? 2
+                                : (4 + (4 * _elevationAnimation.value))),
                       ),
                     ],
                   ),
@@ -389,7 +482,8 @@ class _MonthActionTileState extends State<MonthActionTile> with SingleTickerProv
                           width: isMobile ? 40 : 56,
                           decoration: BoxDecoration(
                             color: widget.color.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(isMobile ? 10 : 16),
+                            borderRadius:
+                                BorderRadius.circular(isMobile ? 10 : 16),
                             border: Border.all(
                               color: widget.color.withValues(alpha: 0.2),
                               width: 1.5,
@@ -419,13 +513,17 @@ class _MonthActionTileState extends State<MonthActionTile> with SingleTickerProv
                         Container(
                           padding: EdgeInsets.all(isMobile ? 4 : 8),
                           decoration: BoxDecoration(
-                            color: _isHovered ? widget.color.withValues(alpha: 0.1) : Colors.transparent,
+                            color: _isHovered
+                                ? widget.color.withValues(alpha: 0.1)
+                                : Colors.transparent,
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             Icons.arrow_forward_ios_rounded,
                             size: isMobile ? 12 : 16,
-                            color: _isHovered ? widget.color : const Color(0xFFCBD5E1),
+                            color: _isHovered
+                                ? widget.color
+                                : const Color(0xFFCBD5E1),
                           ),
                         ),
                       ],
