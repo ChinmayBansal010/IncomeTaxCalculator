@@ -47,10 +47,12 @@ class _FormFieldSpec {
   final String fieldKey;
   final TextEditingController controller;
   final Widget widget;
-  _FormFieldSpec({required this.fieldKey, required this.controller, required this.widget});
+  _FormFieldSpec(
+      {required this.fieldKey, required this.controller, required this.widget});
 }
 
-class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProviderStateMixin {
+class _MonthDataPageState extends State<MonthDataPage>
+    with SingleTickerProviderStateMixin {
   final Map<String, FocusNode> _focusNodes = {};
 
   FocusNode _getFocusNode(String key) {
@@ -204,7 +206,10 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
     driveController.text = monthData['drive']?.toString() ?? '';
     cycleController.text = monthData['cycle']?.toString() ?? '';
     pcaController.text = monthData['pca']?.toString() ?? '';
-    otController.text = (monthData['ot'] == null || monthData['ot'].toString().isEmpty) ? '0' : monthData['ot'].toString();
+    otController.text =
+        (monthData['ot'] == null || monthData['ot'].toString().isEmpty)
+            ? '0'
+            : monthData['ot'].toString();
     daext1Controller.text = monthData['daext1']?.toString() ?? '';
     daext2Controller.text = monthData['daext2']?.toString() ?? '';
     daext3Controller.text = monthData['daext3']?.toString() ?? '';
@@ -225,15 +230,19 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
     societyController.text = monthData['society']?.toString() ?? '';
     recoveryController.text = monthData['recovery']?.toString() ?? '';
     wfController.text = monthData['wf']?.toString() ?? '';
-    medController.text = monthData['med'] ?? '';
+    medController.text = monthData['med']?.toString() ?? '';
     waterController.text = monthData['water']?.toString() ?? '';
-    
+
+    for (var entry in otherCustomEntries) {
+      entry.dispose();
+    }
     otherCustomEntries.clear();
     if (monthData['othercustom'] != null && monthData['othercustom'] is List) {
       for (var item in monthData['othercustom']) {
         if (item is Map) {
           otherCustomEntries.add(CustomMonthOtherEntry(
-            id: DateTime.now().microsecondsSinceEpoch.toString() + UniqueKey().toString(),
+            id: DateTime.now().microsecondsSinceEpoch.toString() +
+                UniqueKey().toString(),
             name: item['name']?.toString() ?? '',
             amount: item['amount']?.toString() ?? '0',
           ));
@@ -245,12 +254,16 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
       _recalculateOtherTotal();
     }
 
+    for (var entry in daextCustomEntries) {
+      entry.dispose();
+    }
     daextCustomEntries.clear();
     if (monthData['daextcustom'] != null && monthData['daextcustom'] is List) {
       for (var item in monthData['daextcustom']) {
         if (item is Map) {
           daextCustomEntries.add(CustomMonthOtherEntry(
-            id: DateTime.now().microsecondsSinceEpoch.toString() + UniqueKey().toString(),
+            id: DateTime.now().microsecondsSinceEpoch.toString() +
+                UniqueKey().toString(),
             name: item['name']?.toString() ?? '',
             amount: item['amount']?.toString() ?? '0',
           ));
@@ -286,9 +299,6 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
 
   @override
   void dispose() {
-    for (var e in otherCustomEntries) {
-      e.dispose();
-    }
     _focusNodes.forEach((_, node) => node.dispose());
     _focusNodes.clear();
     _entranceController.dispose();
@@ -337,9 +347,11 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
     for (var entry in daextCustomEntries) {
       entry.dispose();
     }
+    daextCustomEntries.clear();
     for (var entry in otherCustomEntries) {
       entry.dispose();
     }
+    otherCustomEntries.clear();
     ddext1Controller.dispose();
     ddext2Controller.dispose();
     ddext3Controller.dispose();
@@ -387,11 +399,13 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
             final isMobile = MediaQuery.of(context).size.width < 600;
             double currentTotal = 0;
             for (var entry in otherCustomEntries) {
-              currentTotal += double.tryParse(entry.amountController.text.trim()) ?? 0;
+              currentTotal +=
+                  double.tryParse(entry.amountController.text.trim()) ?? 0;
             }
 
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
               title: Row(
                 children: const [
                   Icon(Icons.playlist_add_rounded, color: Color(0xFF2563EB)),
@@ -399,7 +413,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                   Expanded(
                     child: Text(
                       "Custom Other Allowances / Deductions",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                     ),
                   ),
                 ],
@@ -415,7 +430,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                           padding: EdgeInsets.all(16.0),
                           child: Text(
                             "No custom fields added yet. Click '+ Add Custom Field' below.",
-                            style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                            style: TextStyle(
+                                color: Color(0xFF64748B), fontSize: 13),
                           ),
                         )
                       else
@@ -429,7 +445,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                               decoration: BoxDecoration(
                                 color: const Color(0xFFF8FAFC),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: const Color(0xFFE2E8F0)),
+                                border:
+                                    Border.all(color: const Color(0xFFE2E8F0)),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -445,7 +462,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                             isDense: true,
                                             filled: true,
                                             fillColor: Colors.white,
-                                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                            border: OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(10)),
                                           ),
                                           onChanged: (_) {
                                             setDialogState(() {});
@@ -455,7 +474,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                       ),
                                       const SizedBox(width: 4),
                                       IconButton(
-                                        icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444)),
+                                        icon: const Icon(
+                                            Icons.delete_outline_rounded,
+                                            color: Color(0xFFEF4444)),
                                         tooltip: "Delete Entry",
                                         onPressed: () {
                                           setDialogState(() {
@@ -477,7 +498,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                       filled: true,
                                       fillColor: Colors.white,
                                       prefixText: "₹ ",
-                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                      border: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10)),
                                     ),
                                     onTap: () {
                                       if (entry.amountController.text == '0') {
@@ -488,13 +511,19 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                     },
                                     onChanged: (value) {
                                       String newValue = value;
-                                      if (newValue.length > 1 && newValue.startsWith('0')) {
-                                        newValue = newValue.replaceFirst(RegExp(r'^0+'), '');
+                                      if (newValue.length > 1 &&
+                                          newValue.startsWith('0')) {
+                                        newValue = newValue.replaceFirst(
+                                            RegExp(r'^0+'), '');
                                         if (newValue.isEmpty) newValue = '0';
                                       }
-                                      if (entry.amountController.text != newValue) {
-                                        final cursorPosition = TextSelection.collapsed(offset: newValue.length);
-                                        entry.amountController.value = TextEditingValue(
+                                      if (entry.amountController.text !=
+                                          newValue) {
+                                        final cursorPosition =
+                                            TextSelection.collapsed(
+                                                offset: newValue.length);
+                                        entry.amountController.value =
+                                            TextEditingValue(
                                           text: newValue,
                                           selection: cursorPosition,
                                         );
@@ -518,7 +547,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                     decoration: InputDecoration(
                                       labelText: "Field Name",
                                       isDense: true,
-                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                      border: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10)),
                                     ),
                                     onChanged: (_) {
                                       setDialogState(() {});
@@ -535,7 +566,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                     decoration: InputDecoration(
                                       labelText: "Amount",
                                       isDense: true,
-                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                      border: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10)),
                                     ),
                                     onTap: () {
                                       if (entry.amountController.text == '0') {
@@ -546,13 +579,19 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                     },
                                     onChanged: (value) {
                                       String newValue = value;
-                                      if (newValue.length > 1 && newValue.startsWith('0')) {
-                                        newValue = newValue.replaceFirst(RegExp(r'^0+'), '');
+                                      if (newValue.length > 1 &&
+                                          newValue.startsWith('0')) {
+                                        newValue = newValue.replaceFirst(
+                                            RegExp(r'^0+'), '');
                                         if (newValue.isEmpty) newValue = '0';
                                       }
-                                      if (entry.amountController.text != newValue) {
-                                        final cursorPosition = TextSelection.collapsed(offset: newValue.length);
-                                        entry.amountController.value = TextEditingValue(
+                                      if (entry.amountController.text !=
+                                          newValue) {
+                                        final cursorPosition =
+                                            TextSelection.collapsed(
+                                                offset: newValue.length);
+                                        entry.amountController.value =
+                                            TextEditingValue(
                                           text: newValue,
                                           selection: cursorPosition,
                                         );
@@ -563,7 +602,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                   ),
                                 ),
                                 IconButton(
-                                  icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444)),
+                                  icon: const Icon(Icons.delete_outline_rounded,
+                                      color: Color(0xFFEF4444)),
                                   onPressed: () {
                                     setDialogState(() {
                                       entry.dispose();
@@ -582,14 +622,19 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                           backgroundColor: const Color(0xFFEFF6FF),
                           foregroundColor: const Color(0xFF2563EB),
                           elevation: 0,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 12),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
                         ),
                         onPressed: () {
                           setDialogState(() {
                             otherCustomEntries.add(
                               CustomMonthOtherEntry(
-                                id: DateTime.now().microsecondsSinceEpoch.toString() + UniqueKey().toString(),
+                                id: DateTime.now()
+                                        .microsecondsSinceEpoch
+                                        .toString() +
+                                    UniqueKey().toString(),
                                 name: '',
                                 amount: '0',
                               ),
@@ -602,7 +647,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                       ),
                       const SizedBox(height: 16),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF8FAFC),
                           borderRadius: BorderRadius.circular(12),
@@ -611,10 +657,15 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text("Total Other Amount:", style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                            const Text("Total Other Amount:",
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w700, fontSize: 14)),
                             Text(
                               "₹ ${currentTotal == currentTotal.roundToDouble() ? currentTotal.round() : currentTotal}",
-                              style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF2563EB), fontSize: 16),
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(0xFF2563EB),
+                                  fontSize: 16),
                             ),
                           ],
                         ),
@@ -626,7 +677,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text("Done", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  child: const Text("Done",
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                 ),
               ],
             );
@@ -645,11 +698,13 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
             final isMobile = MediaQuery.of(context).size.width < 600;
             double currentTotal = 0;
             for (var entry in daextCustomEntries) {
-              currentTotal += double.tryParse(entry.amountController.text.trim()) ?? 0;
+              currentTotal +=
+                  double.tryParse(entry.amountController.text.trim()) ?? 0;
             }
 
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
               title: Row(
                 children: const [
                   Icon(Icons.playlist_add_rounded, color: Color(0xFF2563EB)),
@@ -657,7 +712,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                   Expanded(
                     child: Text(
                       "Custom Other Allowances",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                     ),
                   ),
                 ],
@@ -673,7 +729,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                           padding: EdgeInsets.all(16.0),
                           child: Text(
                             "No custom fields added yet. Click '+ Add Custom Field' below.",
-                            style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                            style: TextStyle(
+                                color: Color(0xFF64748B), fontSize: 13),
                           ),
                         )
                       else
@@ -687,7 +744,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                               decoration: BoxDecoration(
                                 color: const Color(0xFFF8FAFC),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: const Color(0xFFE2E8F0)),
+                                border:
+                                    Border.all(color: const Color(0xFFE2E8F0)),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -703,7 +761,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                             isDense: true,
                                             filled: true,
                                             fillColor: Colors.white,
-                                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                            border: OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(10)),
                                           ),
                                           onChanged: (_) {
                                             setDialogState(() {});
@@ -713,7 +773,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                       ),
                                       const SizedBox(width: 4),
                                       IconButton(
-                                        icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444)),
+                                        icon: const Icon(
+                                            Icons.delete_outline_rounded,
+                                            color: Color(0xFFEF4444)),
                                         tooltip: "Delete Entry",
                                         onPressed: () {
                                           setDialogState(() {
@@ -735,7 +797,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                       filled: true,
                                       fillColor: Colors.white,
                                       prefixText: "₹ ",
-                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                      border: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10)),
                                     ),
                                     onTap: () {
                                       if (entry.amountController.text == '0') {
@@ -746,13 +810,19 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                     },
                                     onChanged: (value) {
                                       String newValue = value;
-                                      if (newValue.length > 1 && newValue.startsWith('0')) {
-                                        newValue = newValue.replaceFirst(RegExp(r'^0+'), '');
+                                      if (newValue.length > 1 &&
+                                          newValue.startsWith('0')) {
+                                        newValue = newValue.replaceFirst(
+                                            RegExp(r'^0+'), '');
                                         if (newValue.isEmpty) newValue = '0';
                                       }
-                                      if (entry.amountController.text != newValue) {
-                                        final cursorPosition = TextSelection.collapsed(offset: newValue.length);
-                                        entry.amountController.value = TextEditingValue(
+                                      if (entry.amountController.text !=
+                                          newValue) {
+                                        final cursorPosition =
+                                            TextSelection.collapsed(
+                                                offset: newValue.length);
+                                        entry.amountController.value =
+                                            TextEditingValue(
                                           text: newValue,
                                           selection: cursorPosition,
                                         );
@@ -776,7 +846,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                     decoration: InputDecoration(
                                       labelText: "Field Name",
                                       isDense: true,
-                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                      border: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10)),
                                     ),
                                     onChanged: (_) {
                                       setDialogState(() {});
@@ -793,7 +865,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                     decoration: InputDecoration(
                                       labelText: "Amount",
                                       isDense: true,
-                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                      border: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10)),
                                     ),
                                     onTap: () {
                                       if (entry.amountController.text == '0') {
@@ -804,13 +878,19 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                     },
                                     onChanged: (value) {
                                       String newValue = value;
-                                      if (newValue.length > 1 && newValue.startsWith('0')) {
-                                        newValue = newValue.replaceFirst(RegExp(r'^0+'), '');
+                                      if (newValue.length > 1 &&
+                                          newValue.startsWith('0')) {
+                                        newValue = newValue.replaceFirst(
+                                            RegExp(r'^0+'), '');
                                         if (newValue.isEmpty) newValue = '0';
                                       }
-                                      if (entry.amountController.text != newValue) {
-                                        final cursorPosition = TextSelection.collapsed(offset: newValue.length);
-                                        entry.amountController.value = TextEditingValue(
+                                      if (entry.amountController.text !=
+                                          newValue) {
+                                        final cursorPosition =
+                                            TextSelection.collapsed(
+                                                offset: newValue.length);
+                                        entry.amountController.value =
+                                            TextEditingValue(
                                           text: newValue,
                                           selection: cursorPosition,
                                         );
@@ -821,7 +901,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                                   ),
                                 ),
                                 IconButton(
-                                  icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444)),
+                                  icon: const Icon(Icons.delete_outline_rounded,
+                                      color: Color(0xFFEF4444)),
                                   onPressed: () {
                                     setDialogState(() {
                                       entry.dispose();
@@ -840,14 +921,19 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                           backgroundColor: const Color(0xFFEFF6FF),
                           foregroundColor: const Color(0xFF2563EB),
                           elevation: 0,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 12),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
                         ),
                         onPressed: () {
                           setDialogState(() {
                             daextCustomEntries.add(
                               CustomMonthOtherEntry(
-                                id: DateTime.now().microsecondsSinceEpoch.toString() + UniqueKey().toString(),
+                                id: DateTime.now()
+                                        .microsecondsSinceEpoch
+                                        .toString() +
+                                    UniqueKey().toString(),
                                 name: '',
                                 amount: '0',
                               ),
@@ -860,7 +946,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                       ),
                       const SizedBox(height: 16),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF8FAFC),
                           borderRadius: BorderRadius.circular(12),
@@ -869,10 +956,15 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text("Total Other Allowance Amount:", style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                            const Text("Total Other Allowance Amount:",
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w700, fontSize: 14)),
                             Text(
                               "₹ ${currentTotal == currentTotal.roundToDouble() ? currentTotal.round() : currentTotal}",
-                              style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF2563EB), fontSize: 16),
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(0xFF2563EB),
+                                  fontSize: 16),
                             ),
                           ],
                         ),
@@ -884,7 +976,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text("Done", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  child: const Text("Done",
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                 ),
               ],
             );
@@ -1034,7 +1128,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                       topLeft: Radius.circular(isMobile ? 14 : 22),
                       topRight: Radius.circular(isMobile ? 14 : 22),
                     ),
-                    border: const Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1.5)),
+                    border: const Border(
+                        bottom:
+                            BorderSide(color: Color(0xFFE2E8F0), width: 1.5)),
                   ),
                   child: Row(
                     children: [
@@ -1042,10 +1138,14 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                         padding: EdgeInsets.all(isMobile ? 6 : 10),
                         decoration: BoxDecoration(
                           color: const Color(0xFFEFF6FF),
-                          borderRadius: BorderRadius.circular(isMobile ? 8 : 12),
-                          border: Border.all(color: const Color(0xFFDBEAFE), width: 1.5),
+                          borderRadius:
+                              BorderRadius.circular(isMobile ? 8 : 12),
+                          border: Border.all(
+                              color: const Color(0xFFDBEAFE), width: 1.5),
                         ),
-                        child: Icon(icon, color: const Color(0xFF2563EB), size: isMobile ? 18 : 22),
+                        child: Icon(icon,
+                            color: const Color(0xFF2563EB),
+                            size: isMobile ? 18 : 22),
                       ),
                       SizedBox(width: isMobile ? 10 : 16),
                       Expanded(
@@ -1068,15 +1168,21 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                     child: isGrid
                         ? LayoutBuilder(
                             builder: (context, innerConstraints) {
-                              int crossAxisCount = forceCrossAxisCount ?? (innerConstraints.maxWidth > 800 ? 3 : 2);
+                              int crossAxisCount = forceCrossAxisCount ??
+                                  (innerConstraints.maxWidth > 800 ? 3 : 2);
                               double spacing = isMobile ? 8.0 : 20.0;
                               double runSpacing = isMobile ? 10.0 : 24.0;
-                              double itemWidth = (innerConstraints.maxWidth - ((crossAxisCount - 1) * spacing)) / crossAxisCount;
+                              double itemWidth = (innerConstraints.maxWidth -
+                                      ((crossAxisCount - 1) * spacing)) /
+                                  crossAxisCount;
 
                               return Wrap(
                                 spacing: spacing,
                                 runSpacing: runSpacing,
-                                children: children.map<Widget>((child) => SizedBox(width: itemWidth, child: child)).toList(),
+                                children: children
+                                    .map<Widget>((child) => SizedBox(
+                                        width: itemWidth, child: child))
+                                    .toList(),
                               );
                             },
                           )
@@ -1086,13 +1192,15 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                             children: children,
                           ),
                   ),
-                if (expandableChildren != null && expandableChildren.isNotEmpty) ...[
+                if (expandableChildren != null &&
+                    expandableChildren.isNotEmpty) ...[
                   if (children.isNotEmpty)
                     const Divider(height: 1, color: Color(0xFFE2E8F0)),
                   Material(
                     color: Colors.transparent,
                     child: Theme(
-                      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                      data: Theme.of(context)
+                          .copyWith(dividerColor: Colors.transparent),
                       child: ExpansionTile(
                         tilePadding: EdgeInsets.symmetric(
                           horizontal: isMobile ? 12 : 24,
@@ -1116,11 +1224,13 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                             ),
                             const SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 2),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFF1F5F9),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: const Color(0xFFCBD5E1)),
+                                border:
+                                    Border.all(color: const Color(0xFFCBD5E1)),
                               ),
                               child: Text(
                                 '${expandableChildren.length}',
@@ -1137,15 +1247,24 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                           isGrid
                               ? LayoutBuilder(
                                   builder: (context, innerConstraints) {
-                                    int crossAxisCount = forceCrossAxisCount ?? (innerConstraints.maxWidth > 800 ? 3 : 2);
+                                    int crossAxisCount = forceCrossAxisCount ??
+                                        (innerConstraints.maxWidth > 800
+                                            ? 3
+                                            : 2);
                                     double spacing = isMobile ? 8.0 : 20.0;
                                     double runSpacing = isMobile ? 10.0 : 24.0;
-                                    double itemWidth = (innerConstraints.maxWidth - ((crossAxisCount - 1) * spacing)) / crossAxisCount;
+                                    double itemWidth = (innerConstraints
+                                                .maxWidth -
+                                            ((crossAxisCount - 1) * spacing)) /
+                                        crossAxisCount;
 
                                     return Wrap(
                                       spacing: spacing,
                                       runSpacing: runSpacing,
-                                      children: expandableChildren.map<Widget>((child) => SizedBox(width: itemWidth, child: child)).toList(),
+                                      children: expandableChildren
+                                          .map<Widget>((child) => SizedBox(
+                                              width: itemWidth, child: child))
+                                          .toList(),
                                     );
                                   },
                                 )
@@ -1167,7 +1286,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
     );
   }
 
-  Widget _buildToggleCard(String label, bool value, ValueChanged<bool> onChanged) {
+  Widget _buildToggleCard(
+      String label, bool value, ValueChanged<bool> onChanged) {
     return InkWell(
       onTap: () => onChanged(!value),
       borderRadius: BorderRadius.circular(30),
@@ -1181,16 +1301,19 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
             color: value ? const Color(0xFF3B82F6) : const Color(0xFFCBD5E1),
             width: 1.5,
           ),
-          boxShadow: value ? [
-            BoxShadow(
-              color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            )
-          ] : [],
+          boxShadow: value
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  )
+                ]
+              : [],
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min, // This keeps the card width matching its content
+          mainAxisSize: MainAxisSize
+              .min, // This keeps the card width matching its content
           children: [
             Container(
               width: 22,
@@ -1199,12 +1322,14 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                 color: value ? const Color(0xFF2563EB) : Colors.transparent,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: value ? const Color(0xFF2563EB) : const Color(0xFF94A3B8),
+                  color:
+                      value ? const Color(0xFF2563EB) : const Color(0xFF94A3B8),
                   width: 2,
                 ),
               ),
               child: value
-                  ? const Icon(Icons.check_rounded, color: Colors.white, size: 14)
+                  ? const Icon(Icons.check_rounded,
+                      color: Colors.white, size: 14)
                   : null,
             ),
             const SizedBox(width: 10),
@@ -1213,7 +1338,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: value ? const Color(0xFF1E3A8A) : const Color(0xFF475569),
+                color:
+                    value ? const Color(0xFF1E3A8A) : const Color(0xFF475569),
               ),
             ),
           ],
@@ -1256,8 +1382,10 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                       value: isChecked,
                       activeColor: const Color(0xFF2563EB),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(isMobile ? 4 : 6)),
-                      side: const BorderSide(color: Color(0xFF94A3B8), width: 1.5),
+                          borderRadius:
+                              BorderRadius.circular(isMobile ? 4 : 6)),
+                      side: const BorderSide(
+                          color: Color(0xFF94A3B8), width: 1.5),
                       onChanged: onChanged,
                     ),
                   ),
@@ -1290,9 +1418,11 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
         showDialog(
           context: context,
           builder: (ctx) => AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             title: const Text("Restricted Field"),
-            content: Text("Income Tax entry is not allowed for the employee's retirement month (${widget.longMonth})."),
+            content: Text(
+                "Income Tax entry is not allowed for the employee's retirement month (${widget.longMonth})."),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
@@ -1323,494 +1453,1076 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : errorMessage.isNotEmpty
-          ? Center(
-        child: Text(
-          errorMessage,
-          style: const TextStyle(fontSize: 18, color: Colors.black87),
-        ),
-      )
-          : Stack(
-        children: [
-          Container(
-            height: 240,
-            width: double.infinity,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFF1E3A8A), Color(0xFF2563EB)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
-            child: Stack(
-              children: [
-                Positioned(
-                  top: -60,
-                  right: -60,
-                  child: Container(
-                    height: 250,
-                    width: 250,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: 0.05),
-                    ),
+              ? Center(
+                  child: Text(
+                    errorMessage,
+                    style: const TextStyle(fontSize: 18, color: Colors.black87),
                   ),
-                ),
-                Positioned(
-                  bottom: -80,
-                  left: -40,
-                  child: Container(
-                    height: 200,
-                    width: 200,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: 0.05),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                  child: Row(
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-                        ),
-                        child: IconButton(
-                          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-                          onPressed: () => Navigator.pop(context, true),
-                          tooltip: 'Go Back',
+                )
+              : Stack(
+                  children: [
+                    Container(
+                      height: 240,
+                      width: double.infinity,
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [Color(0xFF1E3A8A), Color(0xFF2563EB)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-                        ),
-                        child: IconButton(
-                          icon: const Icon(Icons.home_rounded, color: Colors.white),
-                          onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
-                          tooltip: 'Home Dashboard',
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "${widget.longMonth.toUpperCase()} DATA",
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 26,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -0.5,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              "ID: ${widget.biometricId} - ${monthData['name'] ?? ''}",
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1200),
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
-                        physics: const BouncingScrollPhysics(),
+                      child: Stack(
                         children: [
-                          _buildAnimatedSection(
-                            0,
-                            _buildSectionCard(
-                              "Employee Information",
-                              Icons.badge_rounded,
-                              [
-                                AnimatedInputField(
-                                  label: "BIOMETRIC ID",
-                                  controller: biometricidController,
-                                  icon: Icons.fingerprint_rounded,
-                                  readOnly: true, // Field Disabled
-                                ),
-                                AnimatedInputField(
-                                  label: "NAME",
-                                  controller: nameController,
-                                  icon: Icons.person_outline_rounded,
-                                  readOnly: true, // Field Disabled
-                                ),
-                                AnimatedInputField(
-                                  label: "DESIGNATION",
-                                  controller: designationController,
-                                  icon: Icons.work_outline_rounded,
-                                  readOnly: true, // Field Disabled
-                                ),
-                              ],
-                              forceCrossAxisCount: 1,
+                          Positioned(
+                            top: -60,
+                            right: -60,
+                            child: Container(
+                              height: 250,
+                              width: 250,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white.withValues(alpha: 0.05),
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 24),
-                          _buildAnimatedSection(
-                            1,
-                            _buildSectionCard(
-                              "Percentage Variables",
-                              Icons.percent_rounded,
-                              [
-                                _buildToggleCard("DA", dachk, (val) {
-                                  setState(() {
-                                    dachk = val;
-                                    monthData['dap'] = val ? '1' : '0';
-                                    if (!val) manualOverrides.remove('da');
-                                  });
-                                }),
-                                _buildToggleCard("HRA", hrachk, (val) {
-                                  setState(() {
-                                    hrachk = val;
-                                    monthData['hrap'] = val ? '1' : '0';
-                                    if (!val) manualOverrides.remove('hra');
-                                  });
-                                }),
-                                _buildToggleCard("TA", tachk, (val) {
-                                  setState(() {
-                                    tachk = val;
-                                    monthData['tap'] = val ? '1' : '0';
-                                    if (!val) manualOverrides.remove('daonta');
-                                  });
-                                }),
-                                _buildToggleCard("NPA", npachk, (val) {
-                                  setState(() {
-                                    npachk = val;
-                                    monthData['npap'] = val ? '1' : '0';
-                                    if (!val) manualOverrides.remove('npa');
-                                  });
-                                }),
-                              ],
-                              isGrid: false, // Forces the Wrap layout to shrink toggles
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          Builder(
-                            builder: (context) {
-                              final allowanceSpecs = [
-                                _FormFieldSpec(fieldKey: 'bp', controller: bpController, widget: AnimatedInputField(key: const ValueKey('field_bp'), label: "BP", controller: bpController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('bp'), onChanged: (val) { _onFieldChanged('bp', val); isBpChanged = true; })),
-                                _FormFieldSpec(fieldKey: 'da', controller: daController, widget: AnimatedInputField(key: const ValueKey('field_da'), label: "DA", controller: daController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('da'), onChanged: (val) => _onAutoCalculatedFieldChanged('da', val))),
-                                _FormFieldSpec(fieldKey: 'hra', controller: hraController, widget: AnimatedInputField(key: const ValueKey('field_hra'), label: "HRA", controller: hraController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('hra'), onChanged: (val) => _onAutoCalculatedFieldChanged('hra', val))),
-                                _FormFieldSpec(fieldKey: 'npa', controller: npaController, widget: AnimatedInputField(key: const ValueKey('field_npa'), label: "NPA", controller: npaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('npa'), onChanged: (val) => _onAutoCalculatedFieldChanged('npa', val))),
-                                _FormFieldSpec(fieldKey: 'splpay', controller: splpayController, widget: AnimatedInputField(key: const ValueKey('field_splpay'), label: "SPECIAL PAY", controller: splpayController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('splpay'), onChanged: (val) => _onFieldChanged('splpay', val))),
-                                _FormFieldSpec(fieldKey: 'conv', controller: convController, widget: AnimatedInputField(key: const ValueKey('field_conv'), label: "CONVEYANCE", controller: convController, icon: Icons.directions_car_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('conv'), onChanged: (val) => _onFieldChanged('conv', val))),
-                                _FormFieldSpec(fieldKey: 'pg', controller: pgController, widget: AnimatedInputField(key: const ValueKey('field_pg'), label: "PG", controller: pgController, icon: Icons.school_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('pg'), onChanged: (val) => _onFieldChanged('pg', val))),
-                                _FormFieldSpec(fieldKey: 'annual', controller: annualController, widget: AnimatedInputField(key: const ValueKey('field_annual'), label: "ANNUAL", controller: annualController, icon: Icons.event_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('annual'), onChanged: (val) => _onFieldChanged('annual', val))),
-                                _FormFieldSpec(fieldKey: 'uniform', controller: uniformController, widget: AnimatedInputField(key: const ValueKey('field_uniform'), label: "UNIFORM", controller: uniformController, icon: Icons.checkroom_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('uniform'), onChanged: (val) => _onFieldChanged('uniform', val))),
-                                _FormFieldSpec(fieldKey: 'nursing', controller: nursingController, widget: AnimatedInputField(key: const ValueKey('field_nursing'), label: "NURSING", controller: nursingController, icon: Icons.local_hospital_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('nursing'), onChanged: (val) => _onFieldChanged('nursing', val))),
-                                _FormFieldSpec(fieldKey: 'ta', controller: taController, widget: AnimatedInputField(key: const ValueKey('field_ta'), label: "TA", controller: taController, icon: Icons.flight_takeoff_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ta'), onChanged: (val) { _onFieldChanged('ta', val); isTaChanged = true; })),
-                                _FormFieldSpec(fieldKey: 'daonta', controller: daontaController, widget: AnimatedInputField(key: const ValueKey('field_daonta'), label: "DA ON TA", controller: daontaController, icon: Icons.currency_rupee_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('daonta'), onChanged: (val) => _onAutoCalculatedFieldChanged('daonta', val))),
-                                _FormFieldSpec(fieldKey: 'medical', controller: medicalController, widget: AnimatedInputField(key: const ValueKey('field_medical'), label: "MEDICAL", controller: medicalController, icon: Icons.medical_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('medical'), onChanged: (val) => _onFieldChanged('medical', val))),
-                                _FormFieldSpec(fieldKey: 'dirt', controller: dirtController, widget: AnimatedInputField(key: const ValueKey('field_dirt'), label: "DIRT", controller: dirtController, icon: Icons.cleaning_services_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('dirt'), onChanged: (val) => _onFieldChanged('dirt', val))),
-                                _FormFieldSpec(fieldKey: 'washing', controller: washingController, widget: AnimatedInputField(key: const ValueKey('field_washing'), label: "WASHING", controller: washingController, icon: Icons.local_laundry_service_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('washing'), onChanged: (val) => _onFieldChanged('washing', val))),
-                                _FormFieldSpec(fieldKey: 'tb', controller: tbController, widget: AnimatedInputField(key: const ValueKey('field_tb'), label: "TB", controller: tbController, icon: Icons.sick_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('tb'), onChanged: (val) => _onFieldChanged('tb', val))),
-                                _FormFieldSpec(fieldKey: 'night', controller: nightController, widget: AnimatedInputField(key: const ValueKey('field_night'), label: "NIGHT", controller: nightController, icon: Icons.nights_stay_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('night'), onChanged: (val) => _onFieldChanged('night', val))),
-                                _FormFieldSpec(fieldKey: 'drive', controller: driveController, widget: AnimatedInputField(key: const ValueKey('field_drive'), label: "CONTINGENCY", controller: driveController, icon: Icons.warning_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('drive'), onChanged: (val) => _onFieldChanged('drive', val))),
-                                _FormFieldSpec(fieldKey: 'cycle', controller: cycleController, widget: AnimatedInputField(key: const ValueKey('field_cycle'), label: "CYCLE", controller: cycleController, icon: Icons.pedal_bike_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('cycle'), onChanged: (val) => _onFieldChanged('cycle', val))),
-                                _FormFieldSpec(fieldKey: 'pca', controller: pcaController, widget: AnimatedInputField(key: const ValueKey('field_pca'), label: "PCA", controller: pcaController, icon: Icons.computer_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('pca'), onChanged: (val) => _onFieldChanged('pca', val))),
-                                _FormFieldSpec(fieldKey: 'ot', controller: otController, widget: AnimatedInputField(key: const ValueKey('field_ot'), label: "OT", controller: otController, icon: Icons.computer_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('ot'), onChanged: (val) => _onFieldChanged('ot', val))),
-                                _FormFieldSpec(fieldKey: 'daext1', controller: daext1Controller, widget: AnimatedInputField(key: const ValueKey('field_daext1'), label: "OTHER ALLOWANCE", controller: daext1Controller, icon: Icons.more_horiz_rounded, readOnly: true, onTap: () => _showCustomDaextDialog(context), suffixIcon: IconButton(icon: const Icon(Icons.playlist_add_rounded, color: Color(0xFF2563EB)), tooltip: "Manage Custom Other Allowances", onPressed: () => _showCustomDaextDialog(context)), focusNode: _getFocusNode('daext1'))),
-                              ];
-
-                              return _buildAnimatedSection(
-                                2,
-                                _buildSectionCard(
-                                  "Details of Allowance",
-                                  Icons.account_balance_wallet_rounded,
-                                  allowanceSpecs.map((spec) => spec.widget).toList(),
-                                ),
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 24),
-                          _buildAnimatedSection(
-                            3,
-                            _buildSectionCard(
-                              "Gross Summary",
-                              Icons.payments_rounded,
-                              [
-                                AnimatedInputField(
-                                  key: const ValueKey('field_gross'),
-                                  label: "GROSS SALARY",
-                                  controller: grossController,
-                                  icon: Icons.account_balance_rounded,
-                                  keyboardType: TextInputType.number,
-                                  readOnly: true,
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          Builder(
-                            builder: (context) {
-                              final deductionSpecs = [
-                                _FormFieldSpec(
-                                  fieldKey: 'incometax',
-                                  controller: incometaxController,
-                                  widget: AnimatedInputField(
-                                    key: const ValueKey('field_incometax'),
-                                    label: isRetirementMonth ? "INCOME TAX (RETIREMENT MONTH)" : "INCOME TAX",
-                                    controller: incometaxController,
-                                    icon: Icons.request_quote_rounded,
-                                    keyboardType: TextInputType.number,
-                                    readOnly: isRetirementMonth,
-                                    focusNode: _getFocusNode('incometax'),
-                                    onTap: isRetirementMonth
-                                        ? () {
-                                            showDialog(
-                                              context: context,
-                                              builder: (ctx) => AlertDialog(
-                                                shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(16)),
-                                                title: const Text("Restricted Field"),
-                                                content: Text(
-                                                    "Income Tax entry is not allowed for the employee's retirement month (${widget.longMonth})."),
-                                                actions: [
-                                                  TextButton(
-                                                    onPressed: () => Navigator.pop(ctx),
-                                                    child: const Text("OK"),
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          }
-                                        : null,
-                                    onChanged: (val) => _onFieldChanged('incometax', val),
-                                  ),
-                                ),
-                                _FormFieldSpec(fieldKey: 'gis', controller: gisController, widget: AnimatedInputField(key: const ValueKey('field_gis'), label: "GIS", controller: gisController, icon: Icons.security_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('gis'), onChanged: (val) => _onFieldChanged('gis', val))),
-                                _FormFieldSpec(fieldKey: 'slf', controller: slfController, widget: AnimatedInputField(key: const ValueKey('field_slf'), label: "SLF", controller: slfController, icon: Icons.savings_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('slf'), onChanged: (val) => _onFieldChanged('slf', val))),
-                                _FormFieldSpec(fieldKey: 'society', controller: societyController, widget: AnimatedInputField(key: const ValueKey('field_society'), label: "SOCIETY", controller: societyController, icon: Icons.groups_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('society'), onChanged: (val) => _onFieldChanged('society', val))),
-                                _FormFieldSpec(fieldKey: 'recovery', controller: recoveryController, widget: AnimatedInputField(key: const ValueKey('field_recovery'), label: "RECOVERY", controller: recoveryController, icon: Icons.restore_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('recovery'), onChanged: (val) => _onFieldChanged('recovery', val))),
-                                _FormFieldSpec(fieldKey: 'wf', controller: wfController, widget: AnimatedInputField(key: const ValueKey('field_wf'), label: "WIDOW WELFARE FUND", controller: wfController, icon: Icons.volunteer_activism_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('wf'), onChanged: (val) => _onFieldChanged('wf', val))),
-                                _FormFieldSpec(fieldKey: 'med', controller: medController, widget: AnimatedInputField(key: const ValueKey('field_med'), label: "MCD-EHS", controller: medController, icon: Icons.health_and_safety_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('med'), onChanged: (val) => _onFieldChanged('med', val))),
-                                _FormFieldSpec(fieldKey: 'water', controller: waterController, widget: AnimatedInputField(key: const ValueKey('field_water'), label: "WATER CHARGES", controller: waterController, icon: Icons.water_drop_rounded, keyboardType: TextInputType.number, focusNode: _getFocusNode('water'), onChanged: (val) => _onFieldChanged('water', val))),
-                                _FormFieldSpec(fieldKey: 'other', controller: otherController, widget: AnimatedInputField(key: const ValueKey('field_other'), label: "OTHER", controller: otherController, icon: Icons.more_horiz_rounded, readOnly: true, onTap: () => _showCustomOtherDialog(context), suffixIcon: IconButton(icon: const Icon(Icons.playlist_add_rounded, color: Color(0xFF2563EB)), tooltip: "Manage Custom Other Entries", onPressed: () => _showCustomOtherDialog(context)), focusNode: _getFocusNode('other'))),
-                                _FormFieldSpec(
-                                  fieldKey: 'gpf',
-                                  controller: gpfController,
-                                  widget: _buildCheckboxInputField(
-                                    key: const ValueKey('field_gpf'),
-                                    label: "GPF",
-                                    controller: gpfController,
-                                    icon: Icons.savings_rounded,
-                                    isChecked: gpfchk,
-                                    focusNode: _getFocusNode('gpf'),
-                                    onChanged: (val) {
-                                      setState(() {
-                                        gpfchk = val!;
-                                        isGpfChecked = val;
-                                        gpfController.text = val ? monthData['gpf'] ?? '0' : '0';
-                                        monthData['gpfchk'] = val ? '1' : '0';
-                                      });
-                                    },
-                                    onFieldChanged: (val) => _onFieldChanged('gpf', val),
-                                  ),
-                                ),
-                                _FormFieldSpec(
-                                  fieldKey: 'nps',
-                                  controller: npsController,
-                                  widget: _buildCheckboxInputField(
-                                    key: const ValueKey('field_nps'),
-                                    label: "NPS",
-                                    controller: npsController,
-                                    icon: Icons.account_balance_rounded,
-                                    isChecked: npschk,
-                                    focusNode: _getFocusNode('nps'),
-                                    onChanged: (val) {
-                                      setState(() {
-                                        npschk = val!;
-                                        isNpsChecked = val;
-                                        npsController.text = val ? monthData['nps'] ?? '0' : '0';
-                                        monthData['npschk'] = val ? '1' : '0';
-                                        if (!val) {
-                                          manualOverrides.remove('nps');
-                                          dirtyManualFields.remove('nps');
-                                        }
-                                      });
-                                    },
-                                    onFieldChanged: (val) => _onAutoCalculatedFieldChanged('nps', val),
-                                  ),
-                                ),
-                                _FormFieldSpec(
-                                  fieldKey: 'epf',
-                                  controller: epfController,
-                                  widget: _buildCheckboxInputField(
-                                    key: const ValueKey('field_epf'),
-                                    label: "EPF",
-                                    controller: epfController,
-                                    icon: Icons.account_balance_wallet_rounded,
-                                    isChecked: epfchk,
-                                    focusNode: _getFocusNode('epf'),
-                                    onChanged: (val) {
-                                      setState(() {
-                                        epfchk = val!;
-                                        isEpfChecked = val;
-                                        epfController.text = val ? monthData['epf'] ?? '0' : '0';
-                                        monthData['epfchk'] = val ? '1' : '0';
-                                        if (!val) {
-                                          manualOverrides.remove('epf');
-                                          dirtyManualFields.remove('epf');
-                                        }
-                                      });
-                                    },
-                                    onFieldChanged: (val) => _onAutoCalculatedFieldChanged('epf', val),
-                                  ),
-                                ),
-                                _FormFieldSpec(
-                                  fieldKey: 'esi',
-                                  controller: esiController,
-                                  widget: _buildCheckboxInputField(
-                                    key: const ValueKey('field_esi'),
-                                    label: "ESI",
-                                    controller: esiController,
-                                    icon: Icons.medical_information_rounded,
-                                    isChecked: esichk,
-                                    focusNode: _getFocusNode('esi'),
-                                    onChanged: (val) {
-                                      setState(() {
-                                        esichk = val!;
-                                        isEsiChecked = val;
-                                        esiController.text = val ? monthData['esi'] ?? '0' : '0';
-                                        monthData['esichk'] = val ? '1' : '0';
-                                        if (!val) {
-                                          manualOverrides.remove('esi');
-                                          dirtyManualFields.remove('esi');
-                                        }
-                                      });
-                                    },
-                                    onFieldChanged: (val) => _onAutoCalculatedFieldChanged('esi', val),
-                                  ),
-                                ),
-                              ];
-
-                              return _buildAnimatedSection(
-                                4,
-                                _buildSectionCard(
-                                  "Details of Deduction",
-                                  Icons.money_off_rounded,
-                                  deductionSpecs.map((spec) => spec.widget).toList(),
-                                ),
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 24),
-                          _buildAnimatedSection(
-                            5,
-                            _buildSectionCard(
-                              "Final Calculation",
-                              Icons.calculate_rounded,
-                              [
-                                AnimatedInputField(
-                                  label: "TOTAL DEDUCTIONS",
-                                  controller: totaldedController,
-                                  icon: Icons.remove_circle_outline_rounded,
-                                  keyboardType: TextInputType.number,
-                                  readOnly: true,
-                                ),
-                                AnimatedInputField(
-                                  label: "NET SALARY",
-                                  controller: netsalaryController,
-                                  icon: Icons.account_balance_wallet_rounded,
-                                  keyboardType: TextInputType.number,
-                                  readOnly: true,
-                                ),
-                              ],
+                          Positioned(
+                            bottom: -80,
+                            left: -40,
+                            child: Container(
+                              height: 200,
+                              width: 200,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white.withValues(alpha: 0.05),
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, 1),
-                end: Offset.zero,
-              ).animate(CurvedAnimation(
-                parent: _entranceController,
-                curve: const Interval(0.5, 1.0, curve: Curves.easeOutCubic),
-              )),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: const Border(top: BorderSide(color: Color(0xFFE2E8F0), width: 1.5)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 16,
-                      offset: const Offset(0, -8),
+                    SafeArea(
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                            child: Row(
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.2)),
+                                  ),
+                                  child: IconButton(
+                                    icon: const Icon(Icons.arrow_back_rounded,
+                                        color: Colors.white),
+                                    onPressed: () =>
+                                        Navigator.pop(context, true),
+                                    tooltip: 'Go Back',
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.2)),
+                                  ),
+                                  child: IconButton(
+                                    icon: const Icon(Icons.home_rounded,
+                                        color: Colors.white),
+                                    onPressed: () => Navigator.of(context)
+                                        .popUntil((route) => route.isFirst),
+                                    tooltip: 'Home Dashboard',
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        "${widget.longMonth.toUpperCase()} DATA",
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 26,
+                                          fontWeight: FontWeight.w900,
+                                          letterSpacing: -0.5,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        "ID: ${widget.biometricId} - ${monthData['name'] ?? ''}",
+                                        style: const TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Expanded(
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints:
+                                    const BoxConstraints(maxWidth: 1200),
+                                child: ListView(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(16, 8, 16, 120),
+                                  physics: const BouncingScrollPhysics(),
+                                  children: [
+                                    _buildAnimatedSection(
+                                      0,
+                                      _buildSectionCard(
+                                        "Employee Information",
+                                        Icons.badge_rounded,
+                                        [
+                                          AnimatedInputField(
+                                            label: "BIOMETRIC ID",
+                                            controller: biometricidController,
+                                            icon: Icons.fingerprint_rounded,
+                                            readOnly: true, // Field Disabled
+                                          ),
+                                          AnimatedInputField(
+                                            label: "NAME",
+                                            controller: nameController,
+                                            icon: Icons.person_outline_rounded,
+                                            readOnly: true, // Field Disabled
+                                          ),
+                                          AnimatedInputField(
+                                            label: "DESIGNATION",
+                                            controller: designationController,
+                                            icon: Icons.work_outline_rounded,
+                                            readOnly: true, // Field Disabled
+                                          ),
+                                        ],
+                                        forceCrossAxisCount: 1,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 24),
+                                    _buildAnimatedSection(
+                                      1,
+                                      _buildSectionCard(
+                                        "Percentage Variables",
+                                        Icons.percent_rounded,
+                                        [
+                                          _buildToggleCard("DA", dachk, (val) {
+                                            setState(() {
+                                              dachk = val;
+                                              monthData['dap'] =
+                                                  val ? '1' : '0';
+                                              if (!val) {
+                                                manualOverrides.remove('da');
+                                              }
+                                            });
+                                          }),
+                                          _buildToggleCard("HRA", hrachk,
+                                              (val) {
+                                            setState(() {
+                                              hrachk = val;
+                                              monthData['hrap'] =
+                                                  val ? '1' : '0';
+                                              if (!val) {
+                                                manualOverrides.remove('hra');
+                                              }
+                                            });
+                                          }),
+                                          _buildToggleCard("TA", tachk, (val) {
+                                            setState(() {
+                                              tachk = val;
+                                              monthData['tap'] =
+                                                  val ? '1' : '0';
+                                              if (!val) {
+                                                manualOverrides
+                                                    .remove('daonta');
+                                              }
+                                            });
+                                          }),
+                                          _buildToggleCard("NPA", npachk,
+                                              (val) {
+                                            setState(() {
+                                              npachk = val;
+                                              monthData['npap'] =
+                                                  val ? '1' : '0';
+                                              if (!val) {
+                                                manualOverrides.remove('npa');
+                                              }
+                                            });
+                                          }),
+                                        ],
+                                        isGrid:
+                                            false, // Forces the Wrap layout to shrink toggles
+                                      ),
+                                    ),
+                                    const SizedBox(height: 24),
+                                    Builder(
+                                      builder: (context) {
+                                        final allowanceSpecs = [
+                                          _FormFieldSpec(
+                                              fieldKey: 'bp',
+                                              controller: bpController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_bp'),
+                                                  label: "BP",
+                                                  controller: bpController,
+                                                  icon: Icons
+                                                      .currency_rupee_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('bp'),
+                                                  onChanged: (val) {
+                                                    _onFieldChanged('bp', val);
+                                                    isBpChanged = true;
+                                                  })),
+                                          _FormFieldSpec(
+                                              fieldKey: 'da',
+                                              controller: daController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_da'),
+                                                  label: "DA",
+                                                  controller: daController,
+                                                  icon: Icons
+                                                      .currency_rupee_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('da'),
+                                                  onChanged: (val) =>
+                                                      _onAutoCalculatedFieldChanged(
+                                                          'da', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'hra',
+                                              controller: hraController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_hra'),
+                                                  label: "HRA",
+                                                  controller: hraController,
+                                                  icon: Icons
+                                                      .currency_rupee_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('hra'),
+                                                  onChanged: (val) =>
+                                                      _onAutoCalculatedFieldChanged(
+                                                          'hra', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'npa',
+                                              controller: npaController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_npa'),
+                                                  label: "NPA",
+                                                  controller: npaController,
+                                                  icon: Icons
+                                                      .currency_rupee_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('npa'),
+                                                  onChanged: (val) =>
+                                                      _onAutoCalculatedFieldChanged(
+                                                          'npa', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'splpay',
+                                              controller: splpayController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_splpay'),
+                                                  label: "SPECIAL PAY",
+                                                  controller: splpayController,
+                                                  icon: Icons
+                                                      .currency_rupee_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('splpay'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'splpay', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'conv',
+                                              controller: convController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_conv'),
+                                                  label: "CONVEYANCE",
+                                                  controller: convController,
+                                                  icon: Icons
+                                                      .directions_car_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('conv'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'conv', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'pg',
+                                              controller: pgController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_pg'),
+                                                  label: "PG",
+                                                  controller: pgController,
+                                                  icon: Icons.school_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('pg'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'pg', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'annual',
+                                              controller: annualController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_annual'),
+                                                  label: "ANNUAL",
+                                                  controller: annualController,
+                                                  icon: Icons.event_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('annual'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'annual', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'uniform',
+                                              controller: uniformController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_uniform'),
+                                                  label: "UNIFORM",
+                                                  controller: uniformController,
+                                                  icon: Icons.checkroom_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('uniform'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'uniform', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'nursing',
+                                              controller: nursingController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_nursing'),
+                                                  label: "NURSING",
+                                                  controller: nursingController,
+                                                  icon: Icons
+                                                      .local_hospital_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('nursing'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'nursing', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'ta',
+                                              controller: taController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_ta'),
+                                                  label: "TA",
+                                                  controller: taController,
+                                                  icon: Icons
+                                                      .flight_takeoff_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('ta'),
+                                                  onChanged: (val) {
+                                                    _onFieldChanged('ta', val);
+                                                    isTaChanged = true;
+                                                  })),
+                                          _FormFieldSpec(
+                                              fieldKey: 'daonta',
+                                              controller: daontaController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_daonta'),
+                                                  label: "DA ON TA",
+                                                  controller: daontaController,
+                                                  icon: Icons
+                                                      .currency_rupee_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('daonta'),
+                                                  onChanged: (val) =>
+                                                      _onAutoCalculatedFieldChanged(
+                                                          'daonta', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'medical',
+                                              controller: medicalController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_medical'),
+                                                  label: "MEDICAL",
+                                                  controller: medicalController,
+                                                  icon: Icons
+                                                      .medical_services_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('medical'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'medical', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'dirt',
+                                              controller: dirtController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_dirt'),
+                                                  label: "DIRT",
+                                                  controller: dirtController,
+                                                  icon: Icons
+                                                      .cleaning_services_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('dirt'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'dirt', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'washing',
+                                              controller: washingController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_washing'),
+                                                  label: "WASHING",
+                                                  controller: washingController,
+                                                  icon: Icons
+                                                      .local_laundry_service_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('washing'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'washing', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'tb',
+                                              controller: tbController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_tb'),
+                                                  label: "TB",
+                                                  controller: tbController,
+                                                  icon: Icons.sick_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('tb'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'tb', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'night',
+                                              controller: nightController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_night'),
+                                                  label: "NIGHT",
+                                                  controller: nightController,
+                                                  icon:
+                                                      Icons.nights_stay_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('night'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'night', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'drive',
+                                              controller: driveController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_drive'),
+                                                  label: "CONTINGENCY",
+                                                  controller: driveController,
+                                                  icon: Icons.warning_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('drive'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'drive', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'cycle',
+                                              controller: cycleController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_cycle'),
+                                                  label: "CYCLE",
+                                                  controller: cycleController,
+                                                  icon:
+                                                      Icons.pedal_bike_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('cycle'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'cycle', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'pca',
+                                              controller: pcaController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_pca'),
+                                                  label: "PCA",
+                                                  controller: pcaController,
+                                                  icon: Icons.computer_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('pca'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'pca', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'ot',
+                                              controller: otController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_ot'),
+                                                  label: "OT",
+                                                  controller: otController,
+                                                  icon: Icons.computer_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('ot'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'ot', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'daext1',
+                                              controller: daext1Controller,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_daext1'),
+                                                  label: "OTHER ALLOWANCE",
+                                                  controller: daext1Controller,
+                                                  icon:
+                                                      Icons.more_horiz_rounded,
+                                                  readOnly: true,
+                                                  onTap: () =>
+                                                      _showCustomDaextDialog(
+                                                          context),
+                                                  suffixIcon: IconButton(
+                                                      icon: const Icon(
+                                                          Icons
+                                                              .playlist_add_rounded,
+                                                          color: Color(
+                                                              0xFF2563EB)),
+                                                      tooltip:
+                                                          "Manage Custom Other Allowances",
+                                                      onPressed: () =>
+                                                          _showCustomDaextDialog(
+                                                              context)),
+                                                  focusNode:
+                                                      _getFocusNode('daext1'))),
+                                        ];
+
+                                        return _buildAnimatedSection(
+                                          2,
+                                          _buildSectionCard(
+                                            "Details of Allowance",
+                                            Icons
+                                                .account_balance_wallet_rounded,
+                                            allowanceSpecs
+                                                .map((spec) => spec.widget)
+                                                .toList(),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    const SizedBox(height: 24),
+                                    _buildAnimatedSection(
+                                      3,
+                                      _buildSectionCard(
+                                        "Gross Summary",
+                                        Icons.payments_rounded,
+                                        [
+                                          AnimatedInputField(
+                                            key: const ValueKey('field_gross'),
+                                            label: "GROSS SALARY",
+                                            controller: grossController,
+                                            icon: Icons.account_balance_rounded,
+                                            keyboardType: TextInputType.number,
+                                            readOnly: true,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 24),
+                                    Builder(
+                                      builder: (context) {
+                                        final deductionSpecs = [
+                                          _FormFieldSpec(
+                                            fieldKey: 'incometax',
+                                            controller: incometaxController,
+                                            widget: AnimatedInputField(
+                                              key: const ValueKey(
+                                                  'field_incometax'),
+                                              label: isRetirementMonth
+                                                  ? "INCOME TAX (RETIREMENT MONTH)"
+                                                  : "INCOME TAX",
+                                              controller: incometaxController,
+                                              icon: Icons.request_quote_rounded,
+                                              keyboardType:
+                                                  TextInputType.number,
+                                              readOnly: isRetirementMonth,
+                                              focusNode:
+                                                  _getFocusNode('incometax'),
+                                              onTap: isRetirementMonth
+                                                  ? () {
+                                                      showDialog(
+                                                        context: context,
+                                                        builder: (ctx) =>
+                                                            AlertDialog(
+                                                          shape: RoundedRectangleBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(
+                                                                          16)),
+                                                          title: const Text(
+                                                              "Restricted Field"),
+                                                          content: Text(
+                                                              "Income Tax entry is not allowed for the employee's retirement month (${widget.longMonth})."),
+                                                          actions: [
+                                                            TextButton(
+                                                              onPressed: () =>
+                                                                  Navigator.pop(
+                                                                      ctx),
+                                                              child: const Text(
+                                                                  "OK"),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      );
+                                                    }
+                                                  : null,
+                                              onChanged: (val) =>
+                                                  _onFieldChanged(
+                                                      'incometax', val),
+                                            ),
+                                          ),
+                                          _FormFieldSpec(
+                                              fieldKey: 'gis',
+                                              controller: gisController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_gis'),
+                                                  label: "GIS",
+                                                  controller: gisController,
+                                                  icon: Icons.security_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('gis'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'gis', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'slf',
+                                              controller: slfController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_slf'),
+                                                  label: "SLF",
+                                                  controller: slfController,
+                                                  icon: Icons.savings_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('slf'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'slf', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'society',
+                                              controller: societyController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_society'),
+                                                  label: "SOCIETY",
+                                                  controller: societyController,
+                                                  icon: Icons.groups_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('society'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'society', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'recovery',
+                                              controller: recoveryController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_recovery'),
+                                                  label: "RECOVERY",
+                                                  controller:
+                                                      recoveryController,
+                                                  icon: Icons.restore_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('recovery'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'recovery', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'wf',
+                                              controller: wfController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_wf'),
+                                                  label: "WIDOW WELFARE FUND",
+                                                  controller: wfController,
+                                                  icon: Icons
+                                                      .volunteer_activism_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('wf'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'wf', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'med',
+                                              controller: medController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_med'),
+                                                  label: "MCD-EHS",
+                                                  controller: medController,
+                                                  icon: Icons
+                                                      .health_and_safety_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('med'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'med', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'water',
+                                              controller: waterController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_water'),
+                                                  label: "WATER CHARGES",
+                                                  controller: waterController,
+                                                  icon:
+                                                      Icons.water_drop_rounded,
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  focusNode:
+                                                      _getFocusNode('water'),
+                                                  onChanged: (val) =>
+                                                      _onFieldChanged(
+                                                          'water', val))),
+                                          _FormFieldSpec(
+                                              fieldKey: 'other',
+                                              controller: otherController,
+                                              widget: AnimatedInputField(
+                                                  key: const ValueKey(
+                                                      'field_other'),
+                                                  label: "OTHER",
+                                                  controller: otherController,
+                                                  icon:
+                                                      Icons.more_horiz_rounded,
+                                                  readOnly: true,
+                                                  onTap: () =>
+                                                      _showCustomOtherDialog(
+                                                          context),
+                                                  suffixIcon: IconButton(
+                                                      icon: const Icon(
+                                                          Icons
+                                                              .playlist_add_rounded,
+                                                          color: Color(
+                                                              0xFF2563EB)),
+                                                      tooltip:
+                                                          "Manage Custom Other Entries",
+                                                      onPressed: () =>
+                                                          _showCustomOtherDialog(
+                                                              context)),
+                                                  focusNode:
+                                                      _getFocusNode('other'))),
+                                          _FormFieldSpec(
+                                            fieldKey: 'gpf',
+                                            controller: gpfController,
+                                            widget: _buildCheckboxInputField(
+                                              key: const ValueKey('field_gpf'),
+                                              label: "GPF",
+                                              controller: gpfController,
+                                              icon: Icons.savings_rounded,
+                                              isChecked: gpfchk,
+                                              focusNode: _getFocusNode('gpf'),
+                                              onChanged: (val) {
+                                                setState(() {
+                                                  gpfchk = val!;
+                                                  isGpfChecked = val;
+                                                  gpfController.text = val
+                                                      ? monthData['gpf'] ?? '0'
+                                                      : '0';
+                                                  monthData['gpfchk'] =
+                                                      val ? '1' : '0';
+                                                });
+                                              },
+                                              onFieldChanged: (val) =>
+                                                  _onFieldChanged('gpf', val),
+                                            ),
+                                          ),
+                                          _FormFieldSpec(
+                                            fieldKey: 'nps',
+                                            controller: npsController,
+                                            widget: _buildCheckboxInputField(
+                                              key: const ValueKey('field_nps'),
+                                              label: "NPS",
+                                              controller: npsController,
+                                              icon:
+                                                  Icons.account_balance_rounded,
+                                              isChecked: npschk,
+                                              focusNode: _getFocusNode('nps'),
+                                              onChanged: (val) {
+                                                setState(() {
+                                                  npschk = val!;
+                                                  isNpsChecked = val;
+                                                  npsController.text = val
+                                                      ? monthData['nps'] ?? '0'
+                                                      : '0';
+                                                  monthData['npschk'] =
+                                                      val ? '1' : '0';
+                                                  if (!val) {
+                                                    manualOverrides
+                                                        .remove('nps');
+                                                    dirtyManualFields
+                                                        .remove('nps');
+                                                  }
+                                                });
+                                              },
+                                              onFieldChanged: (val) =>
+                                                  _onAutoCalculatedFieldChanged(
+                                                      'nps', val),
+                                            ),
+                                          ),
+                                          _FormFieldSpec(
+                                            fieldKey: 'epf',
+                                            controller: epfController,
+                                            widget: _buildCheckboxInputField(
+                                              key: const ValueKey('field_epf'),
+                                              label: "EPF",
+                                              controller: epfController,
+                                              icon: Icons
+                                                  .account_balance_wallet_rounded,
+                                              isChecked: epfchk,
+                                              focusNode: _getFocusNode('epf'),
+                                              onChanged: (val) {
+                                                setState(() {
+                                                  epfchk = val!;
+                                                  isEpfChecked = val;
+                                                  epfController.text = val
+                                                      ? monthData['epf'] ?? '0'
+                                                      : '0';
+                                                  monthData['epfchk'] =
+                                                      val ? '1' : '0';
+                                                  if (!val) {
+                                                    manualOverrides
+                                                        .remove('epf');
+                                                    dirtyManualFields
+                                                        .remove('epf');
+                                                  }
+                                                });
+                                              },
+                                              onFieldChanged: (val) =>
+                                                  _onAutoCalculatedFieldChanged(
+                                                      'epf', val),
+                                            ),
+                                          ),
+                                          _FormFieldSpec(
+                                            fieldKey: 'esi',
+                                            controller: esiController,
+                                            widget: _buildCheckboxInputField(
+                                              key: const ValueKey('field_esi'),
+                                              label: "ESI",
+                                              controller: esiController,
+                                              icon: Icons
+                                                  .medical_information_rounded,
+                                              isChecked: esichk,
+                                              focusNode: _getFocusNode('esi'),
+                                              onChanged: (val) {
+                                                setState(() {
+                                                  esichk = val!;
+                                                  isEsiChecked = val;
+                                                  esiController.text = val
+                                                      ? monthData['esi'] ?? '0'
+                                                      : '0';
+                                                  monthData['esichk'] =
+                                                      val ? '1' : '0';
+                                                  if (!val) {
+                                                    manualOverrides
+                                                        .remove('esi');
+                                                    dirtyManualFields
+                                                        .remove('esi');
+                                                  }
+                                                });
+                                              },
+                                              onFieldChanged: (val) =>
+                                                  _onAutoCalculatedFieldChanged(
+                                                      'esi', val),
+                                            ),
+                                          ),
+                                        ];
+
+                                        return _buildAnimatedSection(
+                                          4,
+                                          _buildSectionCard(
+                                            "Details of Deduction",
+                                            Icons.money_off_rounded,
+                                            deductionSpecs
+                                                .map((spec) => spec.widget)
+                                                .toList(),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    const SizedBox(height: 24),
+                                    _buildAnimatedSection(
+                                      5,
+                                      _buildSectionCard(
+                                        "Final Calculation",
+                                        Icons.calculate_rounded,
+                                        [
+                                          AnimatedInputField(
+                                            label: "TOTAL DEDUCTIONS",
+                                            controller: totaldedController,
+                                            icon: Icons
+                                                .remove_circle_outline_rounded,
+                                            keyboardType: TextInputType.number,
+                                            readOnly: true,
+                                          ),
+                                          AnimatedInputField(
+                                            label: "NET SALARY",
+                                            controller: netsalaryController,
+                                            icon: Icons
+                                                .account_balance_wallet_rounded,
+                                            keyboardType: TextInputType.number,
+                                            readOnly: true,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 1),
+                          end: Offset.zero,
+                        ).animate(CurvedAnimation(
+                          parent: _entranceController,
+                          curve: const Interval(0.5, 1.0,
+                              curve: Curves.easeOutCubic),
+                        )),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            border: const Border(
+                                top: BorderSide(
+                                    color: Color(0xFFE2E8F0), width: 1.5)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 16,
+                                offset: const Offset(0, -8),
+                              ),
+                            ],
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 20, horizontal: 24),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 1200),
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    _AnimatedActionButton(
+                                      label: "CALCULATE",
+                                      icon: Icons.calculate_rounded,
+                                      gradientColors: const [
+                                        Color(0xFF8B5CF6),
+                                        Color(0xFF6D28D9)
+                                      ],
+                                      onPressed: _handleCalculate,
+                                    ),
+                                    const SizedBox(width: 16),
+                                    _AnimatedActionButton(
+                                      label: "SAVE",
+                                      icon: Icons.save_rounded,
+                                      gradientColors: const [
+                                        Color(0xFF3B82F6),
+                                        Color(0xFF1D4ED8)
+                                      ],
+                                      onPressed: _saveData,
+                                    ),
+                                    const SizedBox(width: 16),
+                                    _AnimatedActionButton(
+                                      label: "SAVE ALL",
+                                      icon: Icons.save_as_rounded,
+                                      gradientColors: const [
+                                        Color(0xFF10B981),
+                                        Color(0xFF047857)
+                                      ],
+                                      onPressed: _saveAll,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 24),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1200),
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _AnimatedActionButton(
-                            label: "CALCULATE",
-                            icon: Icons.calculate_rounded,
-                            gradientColors: const [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
-                            onPressed: _handleCalculate,
-                          ),
-                          const SizedBox(width: 16),
-                          _AnimatedActionButton(
-                            label: "SAVE",
-                            icon: Icons.save_rounded,
-                            gradientColors: const [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
-                            onPressed: _saveData,
-                          ),
-                          const SizedBox(width: 16),
-                          _AnimatedActionButton(
-                            label: "SAVE ALL",
-                            icon: Icons.save_as_rounded,
-                            gradientColors: const [Color(0xFF10B981), Color(0xFF047857)],
-                            onPressed: _saveAll,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -1889,28 +2601,44 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
     await _calculateData(widget.shortMonth);
   }
 
-  Future<Map<String, dynamic>> _calculateData(String month, {int? customBp, bool isIncrement = false, Set<String>? overridesToUse}) async {
+  Future<Map<String, dynamic>> _calculateData(String month,
+      {int? customBp,
+      bool isIncrement = false,
+      Set<String>? overridesToUse}) async {
     Set<String> activeOverrides = overridesToUse ?? manualOverrides;
 
     try {
-      DatabaseReference percentageRef = _dbRef.child(sharedData.userPlace).child('percentage');
+      DatabaseReference percentageRef =
+          _dbRef.child(sharedData.userPlace).child('percentage');
       DatabaseEvent event = await percentageRef.once();
       DataSnapshot snapshot = event.snapshot;
-      if (snapshot.exists) {
+      if (snapshot.exists && snapshot.value != null) {
         Map<Object?, Object?> rawData = snapshot.value as Map<Object?, Object?>;
         Map<dynamic, dynamic> pData = {};
         rawData.forEach((key, value) {
           pData[key] = value;
         });
 
-        setState(() {
-          percentageData = pData;
-        });
+        if (mounted) {
+          setState(() {
+            percentageData = pData;
+          });
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+                content: Text('Failed to load percentage data from database.')),
+          );
+        }
+        return {};
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error fetching data: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error fetching percentage data: $e')));
       }
+      return {};
     }
 
     try {
@@ -1931,71 +2659,108 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
       monthData['bp'] = bpVal.toString();
 
       if (activeOverrides.contains('npa')) {
-        npaVal = int.tryParse(monthData['npa']?.toString() ?? npaController.text) ?? 0;
+        npaVal =
+            int.tryParse(monthData['npa']?.toString() ?? npaController.text) ??
+                0;
         monthData['npa'] = npaVal.toString();
-        if (month == widget.shortMonth) npaController.text = npaVal.toString();
+        if (month == widget.shortMonth) {
+          npaController.text = npaVal.toString();
+        }
       } else {
         if (npachk) {
-          npap = int.tryParse(percentageData['${month}n']?.toString() ?? '0') ?? 0;
+          npap =
+              int.tryParse(percentageData['${month}n']?.toString() ?? '0') ?? 0;
           npaVal = (bpVal * (npap / 100)).round();
           if (npaVal + bpVal > 237500) {
             npaVal = npaVal - (bpVal + npaVal - 237500);
           }
           monthData['npa'] = npaVal.toString();
-          if (month == widget.shortMonth) npaController.text = npaVal.toString();
+          if (month == widget.shortMonth) {
+            npaController.text = npaVal.toString();
+          }
         } else {
           monthData['npa'] = '0';
           npaVal = 0;
-          if (month == widget.shortMonth) npaController.text = '0';
+          if (month == widget.shortMonth) {
+            npaController.text = '0';
+          }
         }
       }
 
       if (activeOverrides.contains('da')) {
-        int daVal = int.tryParse(monthData['da']?.toString() ?? daController.text) ?? 0;
+        int daVal =
+            int.tryParse(monthData['da']?.toString() ?? daController.text) ?? 0;
         monthData['da'] = daVal.toString();
-        if (month == widget.shortMonth) daController.text = daVal.toString();
+        if (month == widget.shortMonth) {
+          daController.text = daVal.toString();
+        }
       } else {
         if (dachk) {
-          dap = int.tryParse(percentageData['${month}d']?.toString() ?? '0') ?? 0;
+          dap =
+              int.tryParse(percentageData['${month}d']?.toString() ?? '0') ?? 0;
           int daVal = ((bpVal + npaVal) * (dap / 100)).round();
           monthData['da'] = daVal.toString();
-          if (month == widget.shortMonth) daController.text = daVal.toString();
+          if (month == widget.shortMonth) {
+            daController.text = daVal.toString();
+          }
         } else {
           monthData['da'] = '0';
-          if (month == widget.shortMonth) daController.text = '0';
+          if (month == widget.shortMonth) {
+            daController.text = '0';
+          }
         }
       }
 
       if (activeOverrides.contains('hra')) {
-        int hraVal = int.tryParse(monthData['hra']?.toString() ?? hraController.text) ?? 0;
+        int hraVal =
+            int.tryParse(monthData['hra']?.toString() ?? hraController.text) ??
+                0;
         monthData['hra'] = hraVal.toString();
-        if (month == widget.shortMonth) hraController.text = hraVal.toString();
+        if (month == widget.shortMonth) {
+          hraController.text = hraVal.toString();
+        }
       } else {
         if (hrachk) {
-          hrap = int.tryParse(percentageData['${month}h']?.toString() ?? '0') ?? 0;
+          hrap =
+              int.tryParse(percentageData['${month}h']?.toString() ?? '0') ?? 0;
           int hraVal = (bpVal * (hrap / 100)).round();
           monthData['hra'] = hraVal.toString();
-          if (month == widget.shortMonth) hraController.text = hraVal.toString();
+          if (month == widget.shortMonth) {
+            hraController.text = hraVal.toString();
+          }
         } else {
           monthData['hra'] = '0';
-          if (month == widget.shortMonth) hraController.text = '0';
+          if (month == widget.shortMonth) {
+            hraController.text = '0';
+          }
         }
       }
 
       if (activeOverrides.contains('daonta')) {
-        int daontaVal = int.tryParse(monthData['daonta']?.toString() ?? daontaController.text) ?? 0;
+        int daontaVal = int.tryParse(
+                monthData['daonta']?.toString() ?? daontaController.text) ??
+            0;
         monthData['daonta'] = daontaVal.toString();
-        if (month == widget.shortMonth) daontaController.text = daontaVal.toString();
+        if (month == widget.shortMonth) {
+          daontaController.text = daontaVal.toString();
+        }
       } else {
         if (tachk) {
-          tap = int.tryParse(percentageData['${month}d']?.toString() ?? '0') ?? 0;
-          int taVal = int.tryParse(monthData['ta']?.toString() ?? (taController.text.isNotEmpty ? taController.text : '0')) ?? 0;
+          tap =
+              int.tryParse(percentageData['${month}d']?.toString() ?? '0') ?? 0;
+          int taVal = int.tryParse(monthData['ta']?.toString() ??
+                  (taController.text.isNotEmpty ? taController.text : '0')) ??
+              0;
           int daontaVal = (taVal * (tap / 100)).round();
           monthData['daonta'] = daontaVal.toString();
-          if (month == widget.shortMonth) daontaController.text = daontaVal.toString();
+          if (month == widget.shortMonth) {
+            daontaController.text = daontaVal.toString();
+          }
         } else {
           monthData['daonta'] = '0';
-          if (month == widget.shortMonth) daontaController.text = '0';
+          if (month == widget.shortMonth) {
+            daontaController.text = '0';
+          }
         }
       }
 
@@ -2050,6 +2815,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
           showDialog(
             context: context,
             builder: (ctx) => AlertDialog(
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
               title: const Text("Error"),
               content: const Text("Both NPS and GPF cannot coexist"),
               actions: [
@@ -2065,54 +2832,82 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
       }
 
       if (activeOverrides.contains('nps')) {
-        int npsVal = int.tryParse(monthData['nps']?.toString() ?? npsController.text) ?? 0;
+        int npsVal =
+            int.tryParse(monthData['nps']?.toString() ?? npsController.text) ??
+                0;
         monthData['nps'] = npsVal.toString();
-        if (month == widget.shortMonth) npsController.text = npsVal.toString();
+        if (month == widget.shortMonth) {
+          npsController.text = npsVal.toString();
+        }
       } else if (npschk && !gpfchk) {
-        double npsTotal = (double.tryParse(monthData['bp']?.toString() ?? '0') ?? 0) +
-            (double.tryParse(monthData['npa']?.toString() ?? '0') ?? 0) +
-            (double.tryParse(monthData['da']?.toString() ?? '0') ?? 0);
+        double npsTotal =
+            (double.tryParse(monthData['bp']?.toString() ?? '0') ?? 0) +
+                (double.tryParse(monthData['npa']?.toString() ?? '0') ?? 0) +
+                (double.tryParse(monthData['da']?.toString() ?? '0') ?? 0);
         int npsVal = (npsTotal * 0.10).round();
         monthData['nps'] = npsVal.toString();
-        if (month == widget.shortMonth) npsController.text = npsVal.toString();
+        if (month == widget.shortMonth) {
+          npsController.text = npsVal.toString();
+        }
       } else {
         monthData['nps'] = '0';
-        if (month == widget.shortMonth) npsController.text = '0';
+        if (month == widget.shortMonth) {
+          npsController.text = '0';
+        }
       }
 
       monthData['epf'] = monthData['esi'] = '0';
 
       if (activeOverrides.contains('esi')) {
-        int esiVal = int.tryParse(esiController.text.isNotEmpty ? esiController.text : (monthData['esi']?.toString() ?? '0')) ?? 0;
+        int esiVal = int.tryParse(esiController.text.isNotEmpty
+                ? esiController.text
+                : (monthData['esi']?.toString() ?? '0')) ??
+            0;
         monthData['esi'] = esiVal.toString();
-        if (month == widget.shortMonth) esiController.text = esiVal.toString();
+        if (month == widget.shortMonth) {
+          esiController.text = esiVal.toString();
+        }
       } else if (esichk) {
         if (grossVal <= 21000) {
           int esiVal = (grossVal * 0.0075).ceil();
           monthData['esi'] = esiVal.toString();
-          if (month == widget.shortMonth) esiController.text = esiVal.toString();
+          if (month == widget.shortMonth) {
+            esiController.text = esiVal.toString();
+          }
         } else {
           monthData['esi'] = '0';
-          if (month == widget.shortMonth) esiController.text = '0';
+          if (month == widget.shortMonth) {
+            esiController.text = '0';
+          }
         }
       } else {
         monthData['esi'] = '0';
-        if (month == widget.shortMonth) esiController.text = '0';
+        if (month == widget.shortMonth) {
+          esiController.text = '0';
+        }
       }
-
       if (activeOverrides.contains('epf')) {
-        int epfVal = int.tryParse(epfController.text.isNotEmpty ? epfController.text : (monthData['epf']?.toString() ?? '0')) ?? 0;
+        int epfVal = int.tryParse(epfController.text.isNotEmpty
+                ? epfController.text
+                : (monthData['epf']?.toString() ?? '0')) ??
+            0;
         monthData['epf'] = epfVal.toString();
-        if (month == widget.shortMonth) epfController.text = epfVal.toString();
+        if (month == widget.shortMonth) {
+          epfController.text = epfVal.toString();
+        }
       } else if (epfchk) {
         final ceiling = getEpfWageCeiling(month, sharedData.ccurrentYear);
         final maxEpf = getMaxEpfContribution(month, sharedData.ccurrentYear);
         int epfVal = (grossVal >= ceiling) ? maxEpf : (grossVal * 0.12).round();
         monthData['epf'] = epfVal.toString();
-        if (month == widget.shortMonth) epfController.text = epfVal.toString();
+        if (month == widget.shortMonth) {
+          epfController.text = epfVal.toString();
+        }
       } else {
         monthData['epf'] = '0';
-        if (month == widget.shortMonth) epfController.text = '0';
+        if (month == widget.shortMonth) {
+          epfController.text = '0';
+        }
       }
 
       final Map<String, TextEditingController> dedControllers = {
@@ -2171,14 +2966,17 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
         monthData.remove('manual_overrides');
       }
 
-      monthData['othercustom'] = otherCustomEntries.map((e) => e.toMap()).toList();
-      monthData['daextcustom'] = daextCustomEntries.map((e) => e.toMap()).toList();
+      monthData['othercustom'] =
+          otherCustomEntries.map((e) => e.toMap()).toList();
+      monthData['daextcustom'] =
+          daextCustomEntries.map((e) => e.toMap()).toList();
 
       return Map<String, dynamic>.from(monthData);
     } catch (error) {
       final String message = "Error: $error";
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
       }
       return {};
     }
@@ -2186,35 +2984,51 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
 
   Future<void> _saveData() async {
     if (checkYearFrozenAndShowDialog(context)) return;
-    try {
-      DatabaseReference userMonthDataRef = _dbRef.child(sharedData.userPlace).child('monthdata');
 
-      final currentMonthData = monthData;
-      DatabaseReference currentMonthNodeRef = userMonthDataRef.child(widget.shortMonth).child(widget.biometricId);
-      await currentMonthNodeRef.update(currentMonthData);
+    final calculatedData = await _calculateData(widget.shortMonth);
+    if (calculatedData.isEmpty) {
+      return;
+    }
+
+    try {
+      DatabaseReference userMonthDataRef =
+          _dbRef.child(sharedData.userPlace).child('monthdata');
+
+      DatabaseReference currentMonthNodeRef =
+          userMonthDataRef.child(widget.shortMonth).child(widget.biometricId);
+      await currentMonthNodeRef.update(calculatedData);
 
       await fetchIncrement();
 
-      bool needsJulyIncrement = widget.shortMonth == 'jun' && mIncrement == 'JULY';
-      bool needsJanuaryIncrement = widget.shortMonth == 'dec' && mIncrement == 'JANUARY';
+      bool needsJulyIncrement =
+          widget.shortMonth == 'jun' && mIncrement == 'JULY';
+      bool needsJanuaryIncrement =
+          widget.shortMonth == 'dec' && mIncrement == 'JANUARY';
 
       if (needsJulyIncrement || needsJanuaryIncrement) {
         String nextIncrementMonth = needsJulyIncrement ? 'jul' : 'jan';
-        int baseBp = int.tryParse(monthData['bp']?.toString() ?? '0') ?? (int.tryParse(bpController.text) ?? 0);
+        int baseBp = int.tryParse(calculatedData['bp']?.toString() ?? '0') ??
+            (int.tryParse(bpController.text) ?? 0);
         final incrementedData = await _calculateData(
           nextIncrementMonth,
           customBp: baseBp,
           isIncrement: true,
           overridesToUse: {},
         );
-        DatabaseReference nextMonthNodeRef = userMonthDataRef.child(nextIncrementMonth).child(widget.biometricId);
-        await nextMonthNodeRef.update(incrementedData);
+        if (incrementedData.isNotEmpty) {
+          DatabaseReference nextMonthNodeRef = userMonthDataRef
+              .child(nextIncrementMonth)
+              .child(widget.biometricId);
+          await nextMonthNodeRef.update(incrementedData);
+        }
       }
 
       if (mounted) {
         showDialog(
           context: context,
           builder: (ctx) => AlertDialog(
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             title: const Text("Success"),
             content: const Text("Data Saved Successfully"),
             actions: [
@@ -2231,6 +3045,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
         showDialog(
           context: context,
           builder: (ctx) => AlertDialog(
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             title: const Text("Error"),
             content: Text("Failed to save data:\n$e"),
             actions: [
@@ -2247,143 +3063,215 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
 
   Future<void> _saveAll() async {
     if (checkYearFrozenAndShowDialog(context)) return;
+
+    final List<String> months = [
+      'mar',
+      'apr',
+      'may',
+      'jun',
+      'jul',
+      'aug',
+      'sept',
+      'oct',
+      'nov',
+      'dec',
+      'jan',
+      'feb'
+    ];
+    final int targetIndex = months.indexOf(widget.shortMonth);
+
+    if (targetIndex == -1) {
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            title: const Text("Error"),
+            content: Text("Invalid month selected: ${widget.shortMonth}"),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text("OK"),
+              ),
+            ],
+          ),
+        );
+      }
+      return;
+    }
+
+    bool dialogOpen = true;
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: 300),
-          child: Padding(
+          constraints: const BoxConstraints(maxWidth: 300),
+          child: const Padding(
             padding: EdgeInsets.all(20.0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 CircularProgressIndicator(),
                 SizedBox(width: 20),
-                Text("Saving...", style: TextStyle(fontSize: 16)),
+                Text("Saving...",
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
         ),
       ),
     );
-    final List<String> months = ['mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sept', 'oct', 'nov', 'dec', 'jan', 'feb'];
+
     List<String> updatedmonths = [];
+    bool isSuccess = false;
+    String saveError = '';
+
     try {
-      DatabaseReference monthRef = _dbRef.child(sharedData.userPlace).child('monthdata');
-      final int targetIndex = months.indexOf(widget.shortMonth);
+      DatabaseReference monthRef =
+          _dbRef.child(sharedData.userPlace).child('monthdata');
 
-      if (targetIndex != -1) {
-        await fetchIncrement();
-        await fetchRetierment();
+      await fetchIncrement();
+      await fetchRetierment();
 
-        DateTime? retirementDate;
-        DateTime? fyStartDate;
+      DateTime? retirementDate;
+      List<String> years = sharedData.ccurrentYear.split("-");
+      int startYear = int.tryParse(years[0]) ?? DateTime.now().year;
 
-        if (dRetierment.isNotEmpty) {
-          retirementDate = parseDateDDMMYYYY(dRetierment);
-          if (retirementDate != null) {
-            List<String> years = sharedData.ccurrentYear.split("-");
-            int startYear = int.parse(years[0]);
-            fyStartDate = DateTime(startYear, 3, 1);
-          }
-        }
+      if (dRetierment.trim().isNotEmpty) {
+        retirementDate = parseDateDDMMYYYY(dRetierment);
+      }
 
-        int currentBp = int.tryParse(bpController.text) ?? 0;
+      int currentBp = int.tryParse(bpController.text) ?? 0;
 
-        for (int i = targetIndex; i < months.length; i++) {
-          final currentMonth = months[i];
+      for (int i = targetIndex; i < months.length; i++) {
+        final currentMonth = months[i];
+        final currentMonthDate = getMonthDate(currentMonth, startYear);
 
-          final currentMonthDate = getMonthDate(currentMonth, fyStartDate!.year);
-
-          bool shouldClear = retirementDate != null &&
-              currentMonthDate.isAfter(
-                DateTime(retirementDate.year, retirementDate.month, 1),
-              );
-
-          if (shouldClear) {
-            monthData.updateAll((key, value) {
-              if (key == 'biometricid' || key == 'name' || key == 'designation') {
-                return value;
-              }
-              return "0";
-            });
-            await monthRef.child(currentMonth).child(widget.biometricId).update(monthData);
-          } else {
-            updatedmonths.add(currentMonth);
-
-            bool isIncrementMonth = (currentMonth == 'jul' && mIncrement == 'JULY') ||
-                (currentMonth == 'jan' && mIncrement == 'JANUARY');
-
-            if (isIncrementMonth) {
-              int prevBp = currentBp;
-              double incrementAmount = prevBp * 0.03;
-              int incAmountInt = ((incrementAmount + 50) ~/ 100) * 100;
-              currentBp = prevBp + incAmountInt;
-              if (currentBp > 218200) currentBp = 218200;
-            } else if (i > targetIndex) {
-              // Carry forward currentBp from previous month
-            } else {
-              currentBp = int.tryParse(bpController.text) ?? currentBp;
-            }
-
-            final monthDataForCurrent = await _calculateData(
-              currentMonth,
-              customBp: currentBp,
-              overridesToUse: currentMonth == widget.shortMonth ? manualOverrides : {},
+        bool shouldClear = retirementDate != null &&
+            currentMonthDate.isAfter(
+              DateTime(retirementDate.year, retirementDate.month, 1),
             );
 
-            if (currentMonth == 'feb') {
-              monthDataForCurrent['incometax'] = '0';
+        if (shouldClear) {
+          monthData.updateAll((key, value) {
+            if (key == 'biometricid' || key == 'name' || key == 'designation') {
+              return value;
             }
-            await monthRef.child(currentMonth).child(widget.biometricId).update(monthDataForCurrent);
+            return "0";
+          });
+          await monthRef
+              .child(currentMonth)
+              .child(widget.biometricId)
+              .update(monthData);
+        } else {
+          updatedmonths.add(currentMonth);
+
+          bool isIncrementMonth =
+              (currentMonth == 'jul' && mIncrement == 'JULY') ||
+                  (currentMonth == 'jan' && mIncrement == 'JANUARY');
+
+          if (isIncrementMonth) {
+            int prevBp = currentBp;
+            double incrementAmount = prevBp * 0.03;
+            int incAmountInt = ((incrementAmount + 50) ~/ 100) * 100;
+            currentBp = prevBp + incAmountInt;
+            if (currentBp > 218200) currentBp = 218200;
+          } else if (i > targetIndex) {
+            // Carry forward currentBp from previous month
+          } else {
+            currentBp = int.tryParse(bpController.text) ?? currentBp;
           }
+
+          final monthDataForCurrent = await _calculateData(
+            currentMonth,
+            customBp: currentBp,
+            overridesToUse:
+                currentMonth == widget.shortMonth ? manualOverrides : {},
+          );
+
+          if (monthDataForCurrent.isEmpty) {
+            throw Exception(
+                "Calculation or validation failed for ${currentMonth.toUpperCase()}.");
+          }
+
+          if (currentMonth == 'feb') {
+            monthDataForCurrent['incometax'] = '0';
+          }
+          await monthRef
+              .child(currentMonth)
+              .child(widget.biometricId)
+              .update(monthDataForCurrent);
         }
       }
+
+      isSuccess = true;
     } catch (e) {
-      if (mounted) {
-        Navigator.pop(context);
-        showDialog(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: const Text("Error"),
-            content: Text("Failed to add data: \n$e"),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text("OK"),
-              ),
-            ],
-          ),
-        );
-      }
+      isSuccess = false;
+      saveError = e.toString();
     } finally {
+      if (dialogOpen && mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+        dialogOpen = false;
+      }
+
       if (mounted) {
-        Navigator.of(context).pop();
-        showDialog(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: const Text("Success"),
-            content: Text(
-              "Data Saved Successfully for months:\n${updatedmonths.map((m) => m.toUpperCase()).join(', ')}",
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text("OK"),
+        if (isSuccess) {
+          showDialog(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
+              title: const Text("Success"),
+              content: Text(
+                "Data Saved Successfully for months:\n${updatedmonths.map((m) => m.toUpperCase()).join(', ')}",
               ),
-            ],
-          ),
-        );
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text("OK"),
+                ),
+              ],
+            ),
+          );
+        } else {
+          showDialog(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
+              title: const Text("Error"),
+              content: Text("Failed to save data:\n$saveError"),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text("OK"),
+                ),
+              ],
+            ),
+          );
+        }
       }
     }
   }
 
   DateTime getMonthDate(String shortMonth, int fyStartYear) {
     const monthMap = {
-      'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4,
-      'may': 5, 'jun': 6, 'jul': 7, 'aug': 8,
-      'sept': 9, 'oct': 10, 'nov': 11, 'dec': 12,
+      'jan': 1,
+      'feb': 2,
+      'mar': 3,
+      'apr': 4,
+      'may': 5,
+      'jun': 6,
+      'jul': 7,
+      'aug': 8,
+      'sept': 9,
+      'oct': 10,
+      'nov': 11,
+      'dec': 12,
     };
 
     final m = monthMap[shortMonth]!;
@@ -2401,7 +3289,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
     final monthDate = getMonthDate(shortMonth, startYear);
 
     return retirementDate.year == monthDate.year &&
-           retirementDate.month == monthDate.month;
+        retirementDate.month == monthDate.month;
   }
 
   bool get isRetirementMonth => isRetirementMonthForMonth(widget.shortMonth);
@@ -2487,18 +3375,25 @@ class _AnimatedInputFieldState extends State<AnimatedInputField> {
     if (_effectiveFocusNode == null) return;
     bool isEffectivelyReadOnly = widget.readOnly || !widget.enabled;
     final isNumberField = widget.keyboardType == TextInputType.number ||
-        widget.keyboardType == const TextInputType.numberWithOptions(signed: true, decimal: true) ||
-        widget.keyboardType == const TextInputType.numberWithOptions(decimal: true);
+        widget.keyboardType ==
+            const TextInputType.numberWithOptions(
+                signed: true, decimal: true) ||
+        widget.keyboardType ==
+            const TextInputType.numberWithOptions(decimal: true);
 
     if (_effectiveFocusNode!.hasFocus) {
-      if (!isEffectivelyReadOnly && isNumberField && widget.controller.text == '0') {
+      if (!isEffectivelyReadOnly &&
+          isNumberField &&
+          widget.controller.text == '0') {
         widget.controller.selection = TextSelection(
           baseOffset: 0,
           extentOffset: widget.controller.text.length,
         );
       }
     } else {
-      if (!isEffectivelyReadOnly && isNumberField && widget.controller.text.trim().isEmpty) {
+      if (!isEffectivelyReadOnly &&
+          isNumberField &&
+          widget.controller.text.trim().isEmpty) {
         widget.controller.text = '0';
       }
     }
@@ -2514,7 +3409,8 @@ class _AnimatedInputFieldState extends State<AnimatedInputField> {
       onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        transform: Matrix4.translationValues(0.0, _isHovered && !isEffectivelyReadOnly ? -2.0 : 0.0, 0.0),
+        transform: Matrix4.translationValues(
+            0.0, _isHovered && !isEffectivelyReadOnly ? -2.0 : 0.0, 0.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -2525,7 +3421,9 @@ class _AnimatedInputFieldState extends State<AnimatedInputField> {
                 style: TextStyle(
                   fontSize: isMobile ? 11 : 13,
                   fontWeight: FontWeight.w800,
-                  color: isEffectivelyReadOnly ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+                  color: isEffectivelyReadOnly
+                      ? const Color(0xFF94A3B8)
+                      : const Color(0xFF475569),
                   letterSpacing: 0.5,
                 ),
               ),
@@ -2562,9 +3460,12 @@ class _AnimatedInputFieldState extends State<AnimatedInputField> {
                   }
                 },
                 style: TextStyle(
-                  color: isEffectivelyReadOnly ? const Color(0xFF64748B) : const Color(0xFF0F172A),
+                  color: isEffectivelyReadOnly
+                      ? const Color(0xFF64748B)
+                      : const Color(0xFF0F172A),
                   fontSize: isMobile ? 13 : 15,
-                  fontWeight: isEffectivelyReadOnly ? FontWeight.w700 : FontWeight.w600,
+                  fontWeight:
+                      isEffectivelyReadOnly ? FontWeight.w700 : FontWeight.w600,
                 ),
                 decoration: InputDecoration(
                   filled: true,
@@ -2575,38 +3476,49 @@ class _AnimatedInputFieldState extends State<AnimatedInputField> {
                     widget.icon,
                     color: isEffectivelyReadOnly
                         ? const Color(0xFF94A3B8)
-                        : (_isHovered ? const Color(0xFF2563EB) : const Color(0xFF94A3B8)),
+                        : (_isHovered
+                            ? const Color(0xFF2563EB)
+                            : const Color(0xFF94A3B8)),
                     size: isMobile ? 16 : 20,
                   ),
-                  suffixIcon: widget.suffixIcon ?? (isEffectivelyReadOnly
-                      ? Icon(Icons.lock_outline_rounded, color: const Color(0xFFCBD5E1), size: isMobile ? 14 : 18)
-                      : null),
+                  suffixIcon: widget.suffixIcon ??
+                      (isEffectivelyReadOnly
+                          ? Icon(Icons.lock_outline_rounded,
+                              color: const Color(0xFFCBD5E1),
+                              size: isMobile ? 14 : 18)
+                          : null),
                   contentPadding: EdgeInsets.symmetric(
                     vertical: isMobile ? 10 : 18,
                     horizontal: isMobile ? 10 : 20,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(isMobile ? 12 : 16),
-                    borderSide: const BorderSide(color: Color(0xFF94A3B8), width: 1.5),
+                    borderSide:
+                        const BorderSide(color: Color(0xFF94A3B8), width: 1.5),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(isMobile ? 12 : 16),
                     borderSide: BorderSide(
-                      color: _isHovered && !isEffectivelyReadOnly ? const Color(0xFF3B82F6) : const Color(0xFF94A3B8),
+                      color: _isHovered && !isEffectivelyReadOnly
+                          ? const Color(0xFF3B82F6)
+                          : const Color(0xFF94A3B8),
                       width: 1.5,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(isMobile ? 12 : 16),
-                    borderSide: const BorderSide(color: Color(0xFF2563EB), width: 2),
+                    borderSide:
+                        const BorderSide(color: Color(0xFF2563EB), width: 2),
                   ),
                   errorBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(isMobile ? 12 : 16),
-                    borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.5),
+                    borderSide:
+                        const BorderSide(color: Color(0xFFEF4444), width: 1.5),
                   ),
                   disabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(isMobile ? 12 : 16),
-                    borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.5),
+                    borderSide:
+                        const BorderSide(color: Color(0xFFCBD5E1), width: 1.5),
                   ),
                 ),
                 onChanged: (value) {
@@ -2655,7 +3567,8 @@ class _AnimatedActionButton extends StatefulWidget {
   State<_AnimatedActionButton> createState() => _AnimatedActionButtonState();
 }
 
-class _AnimatedActionButtonState extends State<_AnimatedActionButton> with SingleTickerProviderStateMixin {
+class _AnimatedActionButtonState extends State<_AnimatedActionButton>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
   bool _isHovered = false;
@@ -2710,8 +3623,11 @@ class _AnimatedActionButtonState extends State<_AnimatedActionButton> with Singl
                   borderRadius: BorderRadius.circular(isMobile ? 12 : 16),
                   boxShadow: [
                     BoxShadow(
-                      color: widget.gradientColors.first.withValues(alpha: _isHovered ? 0.4 : 0.2),
-                      blurRadius: _isHovered ? (isMobile ? 12 : 20) : (isMobile ? 6 : 10),
+                      color: widget.gradientColors.first
+                          .withValues(alpha: _isHovered ? 0.4 : 0.2),
+                      blurRadius: _isHovered
+                          ? (isMobile ? 12 : 20)
+                          : (isMobile ? 6 : 10),
                       offset: Offset(0, isMobile ? 4 : 8),
                     ),
                   ],
@@ -2720,7 +3636,8 @@ class _AnimatedActionButtonState extends State<_AnimatedActionButton> with Singl
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(widget.icon, color: Colors.white, size: isMobile ? 18 : 24),
+                    Icon(widget.icon,
+                        color: Colors.white, size: isMobile ? 18 : 24),
                     SizedBox(width: isMobile ? 6 : 12),
                     Text(
                       widget.label,
