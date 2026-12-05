@@ -1026,7 +1026,10 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
                     ],
                   ),
                   child: Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: metric.label == 'Previous Employer Income' ? 20 : 16,
+                    ),
                     decoration: const BoxDecoration(
                       border: Border(
                         left: BorderSide(color: Color(0xFF7C3AED), width: 6), // Inner straight left border
@@ -1037,11 +1040,14 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
                       children: [
                         Text(
                           metric.label.toUpperCase(),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: Color(0xFF475569),
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 0.5,
+                            height: 1.2,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -1605,6 +1611,7 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
                         final isArrearPeriod = _isArrearPeriod(row.label);
                         final canOpenPeriod =
                             monthRoute != null || isArrearPeriod;
+                        final isSpecialRow = row.label == 'PREV EMPLOYER INCOME' || row.label == 'LEAVE ENCASHMENT';
 
                         return DataRow(
                           color: WidgetStatePropertyAll(
@@ -1630,6 +1637,7 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
                                     width: 120,
                                     height: double.infinity, // Forces edge-to-edge fill in cell
                                     alignment: Alignment.center,
+                                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                                     decoration: BoxDecoration(
                                       color: isTotalRow
                                           ? const Color(0xFF4F46E5) // Vibrant Indigo for Total period
@@ -1637,15 +1645,19 @@ class _EcrPreviewPageState extends State<EcrPreviewPage> {
                                     ),
                                     child: Text(
                                       row.label,
+                                      textAlign: TextAlign.center,
+                                      maxLines: isSpecialRow ? 2 : 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         color: canOpenPeriod
                                             ? const Color(0xFFBAE6FD)
                                             : Colors.white,
-                                        fontSize: isTotalRow ? 16 : 14, // Larger, distinct size
+                                        fontSize: isSpecialRow ? 11.0 : (isTotalRow ? 16 : 14), // Larger, distinct size
                                         fontWeight: canOpenPeriod || isTotalRow
                                             ? FontWeight.w900
                                             : FontWeight.w700,
-                                        letterSpacing: 0.8,
+                                        letterSpacing: 0.5,
+                                        height: isSpecialRow ? 1.1 : 1.0,
                                         decoration: canOpenPeriod
                                             ? TextDecoration.underline
                                             : TextDecoration.none,
