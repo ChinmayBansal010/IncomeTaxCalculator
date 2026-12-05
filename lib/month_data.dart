@@ -7,20 +7,25 @@ import 'shared.dart';
 
 class MonthDataPage extends StatefulWidget {
   const MonthDataPage({super.key});
+
   @override
   State<MonthDataPage> createState() => _MonthDataPageState();
 }
 
-class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProviderStateMixin {
+class _MonthDataPageState extends State<MonthDataPage>
+    with SingleTickerProviderStateMixin {
   final DatabaseReference _dbRef = FirebaseDatabase.instance.ref();
   late DatabaseReference bioRef;
+
   Map<String, Map<String, dynamic>> biometricData = {};
   Map<String, Map<String, dynamic>> filteredData = {};
   List<String> sortedKeys = [];
+
   bool isLoading = true;
-  bool shouldRefetch = true;
   String errorMessage = '';
-  TextEditingController searchController = TextEditingController();
+  int _fetchSessionId = 0;
+
+  final TextEditingController searchController = TextEditingController();
   final AdvancedFilterData _advancedFilter = AdvancedFilterData();
   late AnimationController _animationController;
 
@@ -32,57 +37,86 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
       duration: const Duration(milliseconds: 1000),
     );
     bioRef = _dbRef.child(sharedData.userPlace).child('maindata');
-    fetchData();
     searchController.addListener(_filterData);
+    fetchData();
+  }
+
+  @override
+  void dispose() {
+    searchController.removeListener(_filterData);
+    searchController.dispose();
+    _animationController.dispose();
+    super.dispose();
   }
 
   Future<void> fetchData() async {
+    final currentSession = ++_fetchSessionId;
+
     try {
       DatabaseEvent event = await bioRef.once();
+      if (currentSession != _fetchSessionId) return;
+
       DataSnapshot snapshot = event.snapshot;
 
       if (snapshot.exists && snapshot.value != null) {
-        Map<String, Map<String, dynamic>> data = parseFirebaseSnapshotToMap(snapshot.value);
+        Map<String, Map<String, dynamic>> data =
+            parseFirebaseSnapshotToMap(snapshot.value);
 
-        if (mounted) {
-          setState(() {
-            biometricData = data;
-            filteredData = data;
-            _updateSortedKeys();
-            isLoading = false;
-            shouldRefetch = false;
-          });
-          _animationController.forward(from: 0.0);
-        }
-      } else {
-        if (mounted) {
-          setState(() {
-            errorMessage = 'No data available';
-            isLoading = false;
-          });
-        }
-      }
-    } catch (e) {
-      if (mounted) {
+        if (!mounted) return;
         setState(() {
-          errorMessage = 'Error fetching data: $e';
+          biometricData = data;
+          errorMessage = '';
+          isLoading = false;
+          _filterDataInternal();
+        });
+        _animationController.forward(from: 0.0);
+      } else {
+        if (!mounted) return;
+        setState(() {
+          biometricData = {};
+          filteredData = {};
+          sortedKeys = [];
+          errorMessage = '';
           isLoading = false;
         });
       }
+    } catch (e) {
+      if (currentSession != _fetchSessionId || !mounted) return;
+      setState(() {
+        biometricData = {};
+        filteredData = {};
+        sortedKeys = [];
+        errorMessage = 'Error fetching data: $e';
+        isLoading = false;
+      });
     }
   }
 
   void _filterData() {
-    String query = searchController.text.toLowerCase();
+    if (!mounted) return;
     setState(() {
-      filteredData = Map.fromEntries(biometricData.entries.where((entry) {
-        String biometricId = entry.key.toLowerCase();
-        String name = entry.value['name']?.toLowerCase() ?? '';
-        bool matchesSearch = biometricId.contains(query) || name.contains(query);
-        return matchesSearch && _advancedFilter.matches(entry.value);
-      }));
-      _updateSortedKeys();
+      _filterDataInternal();
     });
+  }
+
+  void _filterDataInternal() {
+    String query = searchController.text.trim().toLowerCase();
+
+    if (biometricData.isEmpty) {
+      filteredData = {};
+      sortedKeys = [];
+      return;
+    }
+
+    filteredData = Map.fromEntries(biometricData.entries.where((entry) {
+      String biometricId = entry.key.toString().trim().toLowerCase();
+      String name = entry.value['name']?.toString().trim().toLowerCase() ?? '';
+      bool matchesSearch =
+          query.isEmpty || biometricId.contains(query) || name.contains(query);
+      return matchesSearch && _advancedFilter.matches(entry.value);
+    }));
+
+    _updateSortedKeys();
   }
 
   void _updateSortedKeys() {
@@ -104,14 +138,6 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
       errorMessage = '';
     });
     await fetchData();
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    searchController.removeListener(_filterData);
-    searchController.dispose();
-    super.dispose();
   }
 
   @override
@@ -207,7 +233,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
               border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
             ),
             child: IconButton(
-              icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 22),
+              icon: const Icon(Icons.arrow_back_rounded,
+                  color: Colors.white, size: 22),
               onPressed: () => Navigator.pop(context, true),
               tooltip: 'Go Back',
             ),
@@ -220,8 +247,10 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
               border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
             ),
             child: IconButton(
-              icon: const Icon(Icons.home_rounded, color: Colors.white, size: 22),
-              onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+              icon:
+                  const Icon(Icons.home_rounded, color: Colors.white, size: 22),
+              onPressed: () =>
+                  Navigator.of(context).popUntil((route) => route.isFirst),
               tooltip: 'Home Dashboard',
             ),
           ),
@@ -245,7 +274,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                   runSpacing: 6,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
@@ -253,10 +283,13 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.people_alt_rounded, color: Colors.white, size: 14),
+                          const Icon(Icons.people_alt_rounded,
+                              color: Colors.white, size: 14),
                           const SizedBox(width: 6),
                           Text(
-                            isLoading ? "Loading..." : "Matching Records: ${sortedKeys.length}",
+                            isLoading
+                                ? "Loading..."
+                                : "Matching Records: ${sortedKeys.length}",
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 13,
@@ -267,7 +300,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
@@ -275,10 +309,13 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.calendar_month_rounded, color: Colors.white, size: 14),
+                          const Icon(Icons.calendar_month_rounded,
+                              color: Colors.white, size: 14),
                           const SizedBox(width: 6),
                           Text(
-                            isLoading ? "Loading..." : "FY: ${sharedData.ccurrentYear}",
+                            isLoading
+                                ? "Loading..."
+                                : "FY: ${sharedData.ccurrentYear}",
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 13,
@@ -339,7 +376,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
           children: [
             const Padding(
               padding: EdgeInsets.only(left: 20, right: 12),
-              child: Icon(Icons.search_rounded, color: Color(0xFF94A3B8), size: 26),
+              child: Icon(Icons.search_rounded,
+                  color: Color(0xFF94A3B8), size: 26),
             ),
             Expanded(
               child: TextField(
@@ -371,7 +409,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                       color: const Color(0xFFF1F5F9),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.close_rounded, color: Color(0xFF64748B), size: 20),
+                    child: const Icon(Icons.close_rounded,
+                        color: Color(0xFF64748B), size: 20),
                   ),
                   onPressed: () {
                     searchController.clear();
@@ -405,17 +444,21 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
         String biometricId = sortedKeys[index];
         Map<String, dynamic> details = filteredData[biometricId]!;
 
-        final delay = (index * 0.03).clamp(0.0, 1.0);
-        final slideAnimation = Tween<Offset>(begin: const Offset(0, 0.5), end: Offset.zero).animate(
+        final begin = (index * 0.02).clamp(0.0, 0.7);
+        final end = (begin + 0.3).clamp(0.3, 1.0);
+
+        final slideAnimation =
+            Tween<Offset>(begin: const Offset(0, 0.5), end: Offset.zero)
+                .animate(
           CurvedAnimation(
             parent: _animationController,
-            curve: Interval(delay, 1.0, curve: Curves.easeOutCubic),
+            curve: Interval(begin, end, curve: Curves.easeOutCubic),
           ),
         );
         final fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
           CurvedAnimation(
             parent: _animationController,
-            curve: Interval(delay, 1.0, curve: Curves.easeOut),
+            curve: Interval(begin, end, curve: Curves.easeOut),
           ),
         );
 
@@ -428,7 +471,7 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
               child: EmployeeMonthCard(
                 serialNumber: index + 1,
                 biometricId: biometricId,
-                name: details['name'] ?? 'Unknown',
+                name: details['name']?.toString() ?? 'Unknown',
                 onTap: () async {
                   bool? result = await Navigator.push(
                     context,
@@ -441,11 +484,9 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                   if (result == true && mounted) {
                     setState(() {
                       isLoading = true;
-                      shouldRefetch = true;
+                      errorMessage = '';
                     });
-                    bioRef = _dbRef.child(sharedData.userPlace).child('maindata');
                     fetchData();
-                    searchController.addListener(_filterData);
                   }
                 },
               ),
@@ -587,7 +628,8 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
                 shape: BoxShape.circle,
                 border: Border.all(color: const Color(0xFFFCA5A5), width: 2),
               ),
-              child: const Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626), size: 48),
+              child: const Icon(Icons.warning_amber_rounded,
+                  color: Color(0xFFDC2626), size: 48),
             ),
             const SizedBox(height: 24),
             const Text(
@@ -615,8 +657,10 @@ class _MonthDataPageState extends State<MonthDataPage> with SingleTickerProvider
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFDC2626),
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
                 elevation: 0,
               ),
               icon: const Icon(Icons.refresh_rounded, size: 20),
@@ -650,7 +694,8 @@ class EmployeeMonthCard extends StatefulWidget {
   State<EmployeeMonthCard> createState() => _EmployeeMonthCardState();
 }
 
-class _EmployeeMonthCardState extends State<EmployeeMonthCard> with SingleTickerProviderStateMixin {
+class _EmployeeMonthCardState extends State<EmployeeMonthCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _hoverController;
   late Animation<double> _scaleAnimation;
   bool _isHovered = false;
@@ -687,12 +732,16 @@ class _EmployeeMonthCardState extends State<EmployeeMonthCard> with SingleTicker
   }
 
   String _getInitials(String name) {
-    if (name.isEmpty) return "?";
-    List<String> parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.length > 1) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return "?";
+    List<String> parts = trimmed.split(RegExp(r'\s+'));
+    if (parts.length > 1 && parts[0].isNotEmpty && parts[1].isNotEmpty) {
       return "${parts[0][0]}${parts[1][0]}".toUpperCase();
     }
-    return name.substring(0, name.length >= 2 ? 2 : 1).toUpperCase();
+    if (trimmed.length >= 2) {
+      return trimmed.substring(0, 2).toUpperCase();
+    }
+    return trimmed.substring(0, 1).toUpperCase();
   }
 
   @override
@@ -723,11 +772,14 @@ class _EmployeeMonthCardState extends State<EmployeeMonthCard> with SingleTicker
               scale: _scaleAnimation.value,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
+                constraints: const BoxConstraints(minHeight: 88),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: _isHovered ? avatarColor.withValues(alpha: 0.5) : const Color(0xFFE2E8F0),
+                    color: _isHovered
+                        ? avatarColor.withValues(alpha: 0.5)
+                        : const Color(0xFFE2E8F0),
                     width: _isHovered ? 2 : 1.5,
                   ),
                   boxShadow: [
@@ -740,133 +792,147 @@ class _EmployeeMonthCardState extends State<EmployeeMonthCard> with SingleTicker
                     ),
                   ],
                 ),
-                child: IntrinsicHeight(
-                  child: Row(
-                    children: [
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        width: _isHovered ? 8 : 4,
-                        decoration: BoxDecoration(
-                          color: avatarColor,
-                          borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(20),
-                            bottomLeft: Radius.circular(20),
-                          ),
+                child: Row(
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: _isHovered ? 8 : 4,
+                      decoration: BoxDecoration(
+                        color: avatarColor,
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(20),
+                          bottomLeft: Radius.circular(20),
                         ),
                       ),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Row(
-                            children: [
-                              Container(
-                                height: 56,
-                                width: 56,
-                                decoration: BoxDecoration(
-                                  color: avatarColor.withValues(alpha: 0.1),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: avatarColor.withValues(alpha: 0.2), width: 1.5),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    _getInitials(widget.name),
-                                    style: TextStyle(
-                                      color: avatarColor,
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 18,
-                                      letterSpacing: 1,
-                                    ),
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              height: 56,
+                              width: 56,
+                              decoration: BoxDecoration(
+                                color: avatarColor.withValues(alpha: 0.1),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                    color: avatarColor.withValues(alpha: 0.2),
+                                    width: 1.5),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  _getInitials(widget.name),
+                                  style: TextStyle(
+                                    color: avatarColor,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 18,
+                                    letterSpacing: 1,
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      widget.name,
-                                      style: const TextStyle(
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.w800,
-                                        color: Color(0xFF0F172A),
-                                        letterSpacing: 0.2,
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    widget.name,
+                                    style: const TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF0F172A),
+                                      letterSpacing: 0.2,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFEFF6FF),
+                                          borderRadius:
+                                              BorderRadius.circular(6),
+                                          border: Border.all(
+                                              color: const Color(0xFFBFDBFE)),
+                                        ),
+                                        child: Text(
+                                          "S.No. ${widget.serialNumber}",
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w800,
+                                            color: Color(0xFF1E40AF),
+                                          ),
+                                        ),
                                       ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Row(
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFFEFF6FF),
-                                            borderRadius: BorderRadius.circular(6),
-                                            border: Border.all(color: const Color(0xFFBFDBFE)),
-                                          ),
-                                          child: Text(
-                                            "S.No. ${widget.serialNumber}",
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w800,
-                                              color: Color(0xFF1E40AF),
-                                            ),
-                                          ),
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFF1F5F9),
+                                          borderRadius:
+                                              BorderRadius.circular(6),
+                                          border: Border.all(
+                                              color: const Color(0xFFE2E8F0)),
                                         ),
-                                        const SizedBox(width: 8),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFFF1F5F9),
-                                            borderRadius: BorderRadius.circular(6),
-                                            border: Border.all(color: const Color(0xFFE2E8F0)),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              const Icon(Icons.badge_rounded, size: 12, color: Color(0xFF475569)),
-                                              const SizedBox(width: 4),
-                                              Text(
-                                                "ID: ${widget.biometricId}",
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: Color(0xFF334155),
-                                                ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(Icons.badge_rounded,
+                                                size: 12,
+                                                color: Color(0xFF475569)),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              "ID: ${widget.biometricId}",
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w700,
+                                                color: Color(0xFF334155),
                                               ),
-                                            ],
-                                          ),
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: _isHovered ? avatarColor : const Color(0xFFF1F5F9),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: _isHovered ? avatarColor : const Color(0xFFE2E8F0),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                                child: Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  size: 18,
-                                  color: _isHovered ? Colors.white : const Color(0xFF94A3B8),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: _isHovered
+                                    ? avatarColor
+                                    : const Color(0xFFF1F5F9),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: _isHovered
+                                      ? avatarColor
+                                      : const Color(0xFFE2E8F0),
                                 ),
                               ),
-                            ],
-                          ),
+                              child: Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                size: 18,
+                                color: _isHovered
+                                    ? Colors.white
+                                    : const Color(0xFF94A3B8),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             );
@@ -910,7 +976,8 @@ class CustomFloatingButtonState extends State<CustomFloatingButton> {
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF1E3A8A).withValues(alpha: isHovered ? 0.3 : 0.15),
+                color: const Color(0xFF1E3A8A)
+                    .withValues(alpha: isHovered ? 0.3 : 0.15),
                 blurRadius: isHovered ? 20 : 10,
                 offset: const Offset(0, 8),
               ),
